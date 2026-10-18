@@ -294,6 +294,7 @@
         <item>Paste</item>
         <item>Select all</item>
         <item>Emoji picker</item>
+        <item>Voice typing</item>
     </string-array>
     <string-array name="trigger_case_entries">
         <item>Exact: the trigger as written</item>
@@ -322,6 +323,7 @@
         <item>paste</item>
         <item>select_all</item>
         <item>emoji</item>
+        <item>voice_typing</item>
     </string-array>
 
     <string-array name="autocorrect_entries">

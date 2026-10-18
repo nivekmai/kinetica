@@ -241,6 +241,19 @@ class InputContainerView(
         if (autofillHeld && strip != null) strip.visibility = VISIBLE else suggestionBar.visibility = VISIBLE
     }
 
+    /** Voice controls replace only the suggestion strip, leaving every key visible. */
+    fun showVoiceBar(bar: View) {
+        if (bar.parent == null) addView(bar, indexOfChild(suggestionBar),
+            LayoutParams(LayoutParams.MATCH_PARENT, maxOf(suggestionBar.layoutParams.height,
+                (48 * resources.displayMetrics.density).toInt())))
+        suggestionBar.visibility = GONE
+    }
+
+    fun hideVoiceBar(bar: View) {
+        removeView(bar)
+        suggestionBar.visibility = VISIBLE
+    }
+
     /**
      * Swaps the bar and the keyboard for the emoji picker, the keyboard's height plus [topPx] or
      * the bar's, the taller. The bar has nothing to offer over the grid, and at the search panel's

@@ -111,6 +111,7 @@
         <item>Incolla</item>
         <item>Seleziona tutto</item>
         <item>Selettore emoji</item>
+        <item>Dettatura vocale</item>
     </string-array>
     <string-array name="trigger_case_entries">
         <item>Esatte: l\'abbreviazione come è scritta</item>
