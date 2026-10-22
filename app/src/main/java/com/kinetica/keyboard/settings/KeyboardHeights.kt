@@ -154,4 +154,8 @@ object KeyboardHeights {
             height = (autofillPillDp(settingDp) * density).toInt().coerceAtLeast(1),
         )
     }
+
+    /** GIFs use the hidden suggestion row for content without shifting the editor. */
+    fun panelPx(keyboardPx: Int, suggestionPx: Int, includeSuggestions: Boolean): Int =
+        keyboardPx + if (includeSuggestions) suggestionPx else 0
 }
