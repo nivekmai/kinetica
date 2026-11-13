@@ -314,6 +314,7 @@
         <item>Paste</item>
         <item>Select all</item>
         <item>Emoji picker</item>
+        <item>Voice typing</item>
     </string-array>
     <string-array name="comma_mode_values" translatable="false">
         <item>keep</item>
