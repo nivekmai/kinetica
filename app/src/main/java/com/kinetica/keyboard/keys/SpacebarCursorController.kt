@@ -112,7 +112,7 @@ class SpacebarCursorController(
                y: Float = 0f, navigationThresholdPx: Float = Float.POSITIVE_INFINITY) {
         startX = x
         startY = y
-        navigationThreshold = navigationThresholdPx
+        navigationThreshold = if (verticalSwipeBound) Float.POSITIVE_INFINITY else navigationThresholdPx
         verticalMode = false
         navigationReady = false
         anchorX = x

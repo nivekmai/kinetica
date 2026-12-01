@@ -17,6 +17,19 @@ class NavigationLayerTest {
         assertTrue(steps.isEmpty())
     }
 
+    @Test fun explicitVerticalBindingKeepsTheSwipeForItsShortcut() {
+        controller.verticalSwipeBound = true
+        down()
+        controller.onMove(113f, 60f)
+        assertFalse(controller.sliding)
+        assertTrue(steps.isEmpty())
+        controller.consume()
+        controller.verticalSwipeBound = false
+        down()
+        controller.onMove(113f, 60f)
+        assertEquals(SpacebarCursorController.Lift.NAVIGATION, controller.onUp())
+    }
+
     @Test fun horizontalSlideCannotTurnIntoNavigation() {
         down()
         controller.onMove(108f, 98f)

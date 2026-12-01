@@ -1,34 +1,18 @@
-# Fork rebased onto Kinetica 3.0.1 (v28)
+# Fork rebased onto Kinetica 3.2.0 (v29)
 
-Upstream base: `71a6a9c` / tag `v3.0.1`, the latest 3.0 patch release fetched
-on 2026-11-12. This includes the 3.0.1 fix for leaving the editing page with
-Select enabled. The original fork is retained at
-`backup/pre-v3-rebase-20261112` (`9d1928c`). All 13 fork commits were replayed.
+Upstream base: `4d0a06e` / tag `v3.2.0`, latest release fetched 2026-12-01.
+All 14 fork commits were replayed. Previous build: backup branch
+`backup/pre-v3.2-rebase-20261201` (`687b89a`).
 
-The upstream engine, multilingual decoding, layouts, emoji catalog/search,
-settings regrouping, and day/night appearance code are retained. Integration
-hooks now use upstream's CommitPath, EditorCommands, KeyboardViews and WordState
-instead of bringing back the pre-3.0 monolithic IME.
+Voice dictation, optional local LLM cleanup, small punctuation model, navigation,
+GIF search/recents/animated previews and typing history are preserved. Upstream
+clipboard history, inline autofill and keyboard changes are retained. Clipboard
+and fork panels close one another; autofill is hidden/restored around fork panels.
+Explicit vertical Space swipe bindings take precedence over the default navigation
+swipe, preserving upstream customization.
 
-Retained fork features:
-
-- Local streaming dictation, bundled punctuation, optional GGUF cleanup,
-  model management, custom instructions and opt-in diagnostic recording.
-- Spacebar swipe-up navigation and Shift-based selection. Upstream's editing
-  page remains available by swiping up on ?123.
-- Online Google GIF search, recents, automatic attachment after confirmation,
-  search diagnostics and animated confirmation previews.
-- Local active-time typing history, independent of the live WPM display.
-
-`:voice_typing` opens this fork's local dictation. Upstream's `:dictate` still
-hands off to an installed voice IME; these remain separate shortcuts.
-`:gifs` and all existing named shortcut choices remain available.
-The fork retains its explicit INTERNET/RECORD_AUDIO exception documented in
-CONTRIBUTING.md. No upstream pull request has been opened.
-
-The upgrade keeps the DEV application ID and signing key, uses version code 122
-(previous fork 100, upstream 121), and reports `3.0.1-voice-dev`. Install over the
-existing DEV app to preserve preferences, models, GIF recents and typing history.
+Version code 139, version name `3.2.0-voice-dev`, same DEV app ID and signing key.
+Install over the existing app to retain its data. No upstream PR has been opened.
 
 ## Validation
 
@@ -47,7 +31,7 @@ manual device verification; JVM/source checks are not a substitute.
 
 ## Pixel Fold manual checks
 
-1. Upgrade over v27. Confirm existing model, shortcuts, GIF recents and typing
+1. Upgrade over v28. Confirm existing model, shortcuts, GIF recents and typing
    history remain. Open the new settings groups and switch day/night appearance.
 2. Tap and swipe words, use two thumbs, select a suggestion, undo/retype and use
    backspace. Check spacing/case and field switching in a chat and browser.
@@ -65,12 +49,18 @@ manual device verification; JVM/source checks are not a substitute.
 7. Type with the live WPM display off. Settings > Typing > Typing statistics still
    gains samples. Long idle gaps, passwords and no-learning fields must not count.
 
+
+8. Open clipboard history, switch to voice/GIF/navigation, then back: only one panel
+   is visible. Check password-manager autofill pills hide while a panel is open
+   and return when it closes. Check an explicitly configured Space swipe still fires.
+
 ## Validated artifact
 
-The full gate passed: 1,946 tests per build variant, zero failures/errors,
-three skipped per variant. Lint has zero errors. All 73 offline Google search
-DOM fixture checks passed. Phone checks above remain manual.
+Full build/test/lint gate passed. Debug and release each ran 2,236 tests with
+zero failures/errors and four skips. Lint: zero errors (63 warnings). Native
+phone checks above remain manual. Signing certificate matches v28. Both local
+voice engines are included; their binary/model checksums match v28.
 
-APK: `kinetica-dev-v28-upstream-3.0.1-arm64.apk`
+APK: `kinetica-dev-v29-upstream-3.2.0-arm64.apk`
 
-SHA-256: `b46edef48c7e5aada7219e2387167c768bdb9503fad91320678dc6fe2477d848`
+SHA-256: `b12356719524b44f91b6cbd43c7c33bf22941b4e111c5f9ce842232290dddb9a`

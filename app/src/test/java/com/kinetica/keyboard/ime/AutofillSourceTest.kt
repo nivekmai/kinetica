@@ -214,4 +214,16 @@ class AutofillSourceTest {
             for (value in interpolations(block)) assertTrue("$value in $block", value in allowed)
         }
     }
+    @Test fun forkPanelsCoverAutofillAndRestoreOnlyOneBarRow() {
+        val container = source("ui/InputContainerView.kt")
+        for (name in listOf("showVoiceBar", "showNavigation")) {
+            assertTrue(body(container, "fun $name(").contains("coverBarSlot()"))
+        }
+        for (name in listOf("hideVoiceBar", "hideNavigation")) {
+            assertTrue(body(container, "fun $name(").contains("restoreBarSlot()"))
+        }
+        val hide = body(container, "fun hideNavigation(")
+        assertTrue(hide.indexOf("coverBarSlot()") in 0 until hide.indexOf("restoreBarSlot()"))
+    }
+
 }
