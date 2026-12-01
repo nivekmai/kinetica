@@ -299,6 +299,8 @@ data class KeyboardConfig(
     val symbolAlternates: Map<String, List<String>> = emptyMap(),
     /** The editing page's keys. */
     val editPage: EditPage = EditPage.DEFAULT,
+    /** Temporary override; saved correction and learning preferences remain untouched. */
+    val learningPaused: Boolean = false,
 ) {
     /** The recent-word columns are drawn: the word dropdowns take the bar instead while on. */
     val recentColumns: Boolean get() = recentWords && !wordDropdowns
@@ -430,7 +432,7 @@ data class KeyboardConfig(
             privateWeightSlide = prefs.getBoolean(
                 Prefs.PRIVATE_WEIGHT_SLIDE, Prefs.DEFAULT_PRIVATE_WEIGHT_SLIDE,
             ),
-            autocorrectConfidence = when (
+            autocorrectConfidence = if (prefs.getBoolean(Prefs.LEARNING_PAUSED, false)) null else when (
                 prefs.getString(Prefs.AUTOCORRECT_LEVEL, Prefs.DEFAULT_AUTOCORRECT_LEVEL)
             ) {
                 "off" -> null
@@ -609,6 +611,7 @@ data class KeyboardConfig(
             syncSystemLanguage = prefs.getBoolean(
                 Prefs.SYNC_SYSTEM_LANGUAGE, Prefs.DEFAULT_SYNC_SYSTEM_LANGUAGE,
             ),
+            learningPaused = prefs.getBoolean(Prefs.LEARNING_PAUSED, false),
             peckMode = prefs.getBoolean(Prefs.PECK_MODE, Prefs.DEFAULT_PECK_MODE),
             symbolRowLines = (1..2).flatMap { page ->
                 (1..SymbolRows.ROWS).map { row -> prefs.getString(Prefs.symbolRowKey(page, row), null) }

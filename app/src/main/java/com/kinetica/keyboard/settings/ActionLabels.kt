@@ -62,6 +62,7 @@ object ActionLabels {
         EditorAction.TOGGLE_NUMBER_ROW -> R.string.action_toggle_number_row
         EditorAction.TOGGLE_TIDY_SPACES -> R.string.action_toggle_tidy_spaces
         EditorAction.TOGGLE_TYPING_SPEED -> R.string.action_toggle_typing_speed
+        EditorAction.TOGGLE_LEARNING_AUTOCORRECT -> R.string.action_toggle_learning_autocorrect
         EditorAction.TOGGLE_PECK_MODE -> R.string.action_toggle_peck_mode
         EditorAction.BACKSPACE -> R.string.action_backspace
         EditorAction.CTRL_NEXT -> R.string.action_ctrl_next
@@ -93,6 +94,7 @@ object ActionLabels {
         EditorAction.TOGGLE_NUMBER_ROW -> R.string.notice_name_number_row
         EditorAction.TOGGLE_TIDY_SPACES -> R.string.notice_name_tidy_spaces
         EditorAction.TOGGLE_TYPING_SPEED -> R.string.notice_name_typing_speed
+        EditorAction.TOGGLE_LEARNING_AUTOCORRECT -> R.string.notice_name_learning_autocorrect
         EditorAction.TOGGLE_PECK_MODE -> R.string.notice_name_peck_mode
         EditorAction.CTRL_NEXT -> R.string.notice_name_ctrl
         EditorAction.SELECT_MODE -> R.string.notice_name_select
@@ -135,7 +137,7 @@ object ActionLabels {
         EditorAction.GIFS, EditorAction.VOICE_TYPING, EditorAction.SETTINGS, EditorAction.NEXT_LANGUAGE, EditorAction.TOGGLE_AUTOSPACE,
         EditorAction.ONE_HANDED, EditorAction.TOGGLE_NEXT_WORD, EditorAction.TOGGLE_RECENT_WORDS,
         EditorAction.TOGGLE_NUMBER_ROW, EditorAction.TOGGLE_TIDY_SPACES,
-        EditorAction.TOGGLE_TYPING_SPEED, EditorAction.TOGGLE_PECK_MODE, EditorAction.CTRL_NEXT,
+        EditorAction.TOGGLE_LEARNING_AUTOCORRECT, EditorAction.TOGGLE_TYPING_SPEED, EditorAction.TOGGLE_PECK_MODE, EditorAction.CTRL_NEXT,
         EditorAction.CASE_LOWER, EditorAction.CASE_TITLE, EditorAction.CASE_UPPER,
         EditorAction.DICTATE, EditorAction.EMOJI_SEARCH, EditorAction.EDIT_PAGE, EditorAction.SELECT_MODE,
         EditorAction.CLIPS,

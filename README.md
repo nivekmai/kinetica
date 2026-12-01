@@ -13,6 +13,13 @@ this fork's voice features.
 selection and clipboard actions. Tap **ABC · Keyboard** to return. See
 [NAVIGATION.md](NAVIGATION.md) for behavior and phone checks.
 
+**Learning & autocorrect toggle:** choose **Learning/autocorrect** in an
+edge-swipe shortcut picker (or use `:toggle_learning_autocorrect` in an alternate
+list). Swipe once before typing another language: dictionary learning and automatic
+word corrections pause, and the spacebar shows **L/A off**. Swipe again to restore
+your saved preferences. Suggestions and the selected keyboard language stay available.
+The pause persists across fields and app restarts until you toggle it back on.
+
 **Typing statistics:** Settings → Typing → Typing statistics shows historical WPM,
 sustained peak, active typing time, daily averages and time-of-day comparisons.
 Counts stay on the device; collection is independent of the live spacebar meter.

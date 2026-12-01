@@ -62,7 +62,7 @@ class RecaseForgetsCapitalSourceTest {
         val inHand = body(src, "fun recaseWordInHand(want: WordCase)")
         assertTrue("the recase does not mark the word", inHand.contains("ime.wordState.caseChosen = true"))
         val commit = ImeSources.declaring("chosen = ime.wordState.caseChosen,").text
-        assertTrue("the commit re-applies i", commit.contains("val cased = if (ime.wordState.caseChosen || !rewrites) {"))
+        assertTrue("the commit re-applies i", commit.contains("val cased = if (ime.config.learningPaused || ime.wordState.caseChosen || !rewrites) {"))
     }
 
     @Test
