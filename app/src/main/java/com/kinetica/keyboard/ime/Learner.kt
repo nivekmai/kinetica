@@ -94,6 +94,14 @@ internal class Learner(
         mainHandler.postDelayed(userDictReloadRunnable, USER_DICT_RELOAD_DELAY_MS)
     }
 
+    /** Forget rollback/context pointers when the language-learning pause changes. */
+    fun forgetLearningContext() {
+        lastLearnedPair = null
+        lastLearnedPairLang = null
+        lastLearnedWord = null
+        lastLearnedWordLang = null
+    }
+
     fun cancelUserDictReload() {
         if (userDictReloadPending) {
             mainHandler.removeCallbacks(userDictReloadRunnable)
@@ -112,6 +120,7 @@ internal class Learner(
      * [slide]: a weight slide on the bar, the one learn a no-learning field may let through.
      */
     fun learnWord(word: String, amount: Int = 1, lang: String = languageOf(word), slide: Boolean = false): Boolean {
+        if (config().learningPaused) return false
         val field = editorState()
         if (field.teachesNothing && !(slide && weightSlideLearns(true, field.privateMode, config().privateWeightSlide))) return false
         val w = word.lowercase()
@@ -174,6 +183,7 @@ internal class Learner(
      */
     /** Applies [case] to [word]'s learned capital; true when it changed. */
     fun voteCase(word: String, lang: String, case: CaseVote): Boolean {
+        if (config().learningPaused) return false
         if (case.vote == 0 || editorState().teachesNothing) return false
         val w = word.lowercase()
         val map = casesFor(lang)
@@ -200,6 +210,7 @@ internal class Learner(
      * word on screen reads as `en`.
      */
     fun forgetCase(word: String) {
+        if (config().learningPaused) return
         if (editorState().teachesNothing) return
         val w = word.lowercase()
         for (lang in residents.languages(config().language)) {
@@ -212,6 +223,7 @@ internal class Learner(
 
     /** Puts [w]'s learned capital back to [before], as it stood before a vote now taken back. */
     private fun restoreCase(w: String, lang: String, before: DictionaryLoader.LearnedCase?) {
+        if (config().learningPaused) return
         val map = casesFor(lang)
         val now = map[w]
         if (before == null) map.remove(w) else map[w] = before
@@ -234,6 +246,7 @@ internal class Learner(
      * capital.
      */
     fun takeBack(lesson: CommitLesson) {
+        if (config().learningPaused) return
         DecodeTrace.log {
             "  learn takeback word=${lesson.word} lang=${lesson.lang} case=${lesson.voted} pair=${lesson.pair != null}"
         }
@@ -319,6 +332,7 @@ internal class Learner(
      */
     /** Learns the pair ending in [word]; returns it, or null when nothing was learned. */
     fun learnPair(context: List<String>?, word: String, lang: String): Pair<String, String>? {
+        if (config().learningPaused) return null
         if (!config().learnPhrases || editorState().teachesNothing) return null
         val prev = context?.getOrNull((context.size) - 2) ?: return null
         val w = word.lowercase()
@@ -343,6 +357,7 @@ internal class Learner(
      * down where it exists, so the store never holds a negative row.
      */
     fun adjustPair(prev: String, word: String, lang: String, delta: Int) {
+        if (config().learningPaused) return
         if (!config().learnPhrases || editorState().teachesNothing || delta == 0) return
         val w = word.lowercase()
         val p = prev.lowercase()
@@ -385,6 +400,7 @@ internal class Learner(
     }
 
     private fun unlearnPair(pair: Pair<String, String>, lang: String) {
+        if (config().learningPaused) return
         val key = pairKey(pair.first, pair.second)
         pairsFor(lang).computeIfPresent(key) { _, v -> (v - 1).coerceAtLeast(0) }
         val now = System.currentTimeMillis()
@@ -399,6 +415,7 @@ internal class Learner(
 
     /** Inverse of [learnWord] for commits the user explicitly took back. */
     fun unlearnWord(word: String, filed: String? = null) {
+        if (config().learningPaused) return
         if (editorState().teachesNothing) return
         val w = word.lowercase()
         if (!learnable(w)) return

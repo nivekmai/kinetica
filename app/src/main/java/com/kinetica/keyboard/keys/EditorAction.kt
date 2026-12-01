@@ -135,6 +135,9 @@ enum class EditorAction(val output: String) {
     TOGGLE_TYPING_SPEED("${ACTION_PREFIX}toggle_typing_speed"),
 
     /** Peck-type on or off, an action like any other so any shortcut can carry it. */
+    /** Pause/resume dictionary learning and autocorrection together. */
+    TOGGLE_LEARNING_AUTOCORRECT("${ACTION_PREFIX}toggle_learning_autocorrect"),
+
     TOGGLE_PECK_MODE("${ACTION_PREFIX}toggle_peck_mode"),
 
     /**

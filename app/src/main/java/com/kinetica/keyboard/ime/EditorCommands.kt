@@ -155,7 +155,7 @@ internal class EditorCommands(private val ime: KineticaIME) {
             EditorAction.CUT_LINE_AFTER, EditorAction.CUT_LINE_BEFORE,
             EditorAction.TOGGLE_NEXT_WORD, EditorAction.TOGGLE_RECENT_WORDS, EditorAction.TOGGLE_NUMBER_ROW,
             EditorAction.TOGGLE_TIDY_SPACES, EditorAction.TOGGLE_TYPING_SPEED,
-            EditorAction.TOGGLE_PECK_MODE,
+            EditorAction.TOGGLE_LEARNING_AUTOCORRECT, EditorAction.TOGGLE_PECK_MODE,
             EditorAction.TAB, EditorAction.ESCAPE, EditorAction.FORWARD_DELETE, EditorAction.HOME,
             EditorAction.END, EditorAction.ARROW_UP, EditorAction.ARROW_DOWN, EditorAction.ARROW_LEFT,
             EditorAction.ARROW_RIGHT, EditorAction.PAGE_UP, EditorAction.PAGE_DOWN,
@@ -206,6 +206,7 @@ internal class EditorCommands(private val ime: KineticaIME) {
             EditorAction.TOGGLE_NUMBER_ROW -> togglePref(Prefs.NUMBER_ROW, !ime.config.numberRow)
             EditorAction.TOGGLE_TIDY_SPACES -> togglePref(Prefs.TIDY_SPACES, !ime.config.tidySpaces)
             EditorAction.TOGGLE_TYPING_SPEED -> togglePref(Prefs.TYPING_SPEED, !ime.config.typingSpeed)
+            EditorAction.TOGGLE_LEARNING_AUTOCORRECT -> toggleLearningAutocorrect()
             EditorAction.TOGGLE_PECK_MODE -> togglePeckMode()
             EditorAction.TAB, EditorAction.ESCAPE, EditorAction.FORWARD_DELETE, EditorAction.HOME,
             EditorAction.END, EditorAction.ARROW_UP, EditorAction.ARROW_DOWN, EditorAction.ARROW_LEFT,
@@ -524,6 +525,7 @@ internal class EditorCommands(private val ime: KineticaIME) {
             tidySpaces = ime.config.tidySpaces,
             typingSpeed = ime.config.typingSpeed,
             peckMode = ime.config.peckMode,
+            learningPaused = ime.config.learningPaused,
             ctrlPending = ctrlPending,
             selecting = selecting,
         )
@@ -534,7 +536,9 @@ internal class EditorCommands(private val ime: KineticaIME) {
         is ActionRow.Notice.Autospace -> ime.getString(
             if (notice.on) R.string.notice_autospace_on else R.string.notice_autospace_off,
         )
-        is ActionRow.Notice.Toggle -> ActionLabels.toggleNameRes(notice.action)?.let {
+        is ActionRow.Notice.Toggle -> if (notice.action == EditorAction.TOGGLE_LEARNING_AUTOCORRECT) {
+            ime.getString(if (notice.on) R.string.learning_autocorrect_on else R.string.learning_autocorrect_off)
+        } else ActionLabels.toggleNameRes(notice.action)?.let {
             ime.getString(if (notice.on) R.string.notice_toggle_on else R.string.notice_toggle_off, ime.getString(it))
         }
         is ActionRow.Notice.Language ->
@@ -607,7 +611,16 @@ internal class EditorCommands(private val ime: KineticaIME) {
         edit.apply()
     }
 
-    /** Peck-type on or off; the pref listener applies the state change. */
+    /** Pause both behaviors without overwriting their configured values. */
+    private fun toggleLearningAutocorrect() {
+        ime.views.vibrateForKeyPress()
+        val paused = !ime.config.learningPaused
+        PreferenceManager.getDefaultSharedPreferences(ime).edit()
+            .putBoolean(Prefs.LEARNING_PAUSED, paused).apply()
+        // Edge swipes dispatch directly, so report the new state here too.
+        showSpacebarNotice(ime.getString(if (paused) R.string.learning_autocorrect_off else R.string.learning_autocorrect_on))
+    }
+
     private fun togglePeckMode() {
         ime.views.vibrateForKeyPress()
         PreferenceManager.getDefaultSharedPreferences(ime)

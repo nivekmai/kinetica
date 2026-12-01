@@ -121,7 +121,7 @@ internal class CommitPath(private val ime: KineticaIME) {
         // the dictionary already has. Applies to the tap path here and to
         // decoded words through displayWord. A word the user re-cased keeps its
         // case, `i` too, and so does one in an address or beside a selection.
-        val cased = if (ime.wordState.caseChosen || !rewrites) {
+        val cased = if (ime.config.learningPaused || ime.wordState.caseChosen || !rewrites) {
             finalWord
         } else {
             AutoCapitalization.forWord(finalWord, ime.config.language, ime.languageOf(finalWord), ime.config.capitalizeI)

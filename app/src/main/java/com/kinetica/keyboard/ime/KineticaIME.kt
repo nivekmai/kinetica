@@ -249,6 +249,18 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
             if (key == Prefs.TYPING_HISTORY) typingHistory.reset()
             val previous = config
             config = readConfig(p)
+            if (config.learningPaused != previous.learningPaused) {
+                // Keep literal text, cancel pending decoding/correction, and never learn a
+                // word or phrase spanning the boundary in either direction.
+                autospace.cancel()
+                commit.abandonWord()
+                composer?.reset()
+                forgetCommitMarks()
+                backspace.autocorrectUndo = null
+                learner.forgetLearningContext()
+                barContents.clearCorrection()
+                barContents.refreshPredictions()
+            }
             // What decides the automatic space, whenever any of it changes and from wherever.
             if (config.autospace != previous.autospace || config.tidySpaces != previous.tidySpaces ||
                 config.wordEndsOnSpace != previous.wordEndsOnSpace ||

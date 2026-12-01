@@ -844,4 +844,9 @@
     <string name="typing_stats_method">La velocità usa cinque caratteri per parola standard. Le parole completate, digitate o tracciate, includono un separatore; la modalità letterale conta ogni lettera digitata. Incolla, dettatura e suggerimenti senza tocchi non contano. Le modifiche contano come nuova digitazione, non come crescita netta del documento.\n\nIl tempo attivo include la durata dei tocchi e gli intervalli fino a quattro secondi, anche nelle parole. Le pause più lunghe e il tempo con la tastiera nascosta sono esclusi. La media divide i caratteri totali per il tempo attivo totale. La velocità massima sostenuta richiede almeno dieci secondi attivi e cinque parole standard in una finestra recente. Un trattino indica dati insufficienti.\n\nGiorni e fasce orarie usano l’ora locale al completamento delle parole. Le barre confrontano la velocità media; la durata accanto indica quanta digitazione rappresentano.</string>
     <string name="typing_stats_clear">Cancella cronologia di digitazione</string>
     <string name="typing_stats_clear_confirm">Eliminare tutte le statistiche di digitazione da questo dispositivo? La registrazione manterrà l’impostazione attuale.</string>
+    <string name="action_toggle_learning_autocorrect">Apprendi/correggi</string>
+    <string name="notice_name_learning_autocorrect">Apprendimento e correzione</string>
+    <string name="learning_autocorrect_off">Apprendimento e correzione disattivati</string>
+    <string name="learning_autocorrect_on">Apprendimento e correzione ripristinati</string>
+    <string name="learning_autocorrect_indicator">L/A off</string>
 </resources>

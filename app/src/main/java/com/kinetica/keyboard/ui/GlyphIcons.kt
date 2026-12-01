@@ -107,6 +107,7 @@ internal class GlyphIcons(private val context: Context) {
             EditorAction.TOGGLE_NUMBER_ROW -> R.drawable.ic_action_123
             EditorAction.TOGGLE_TIDY_SPACES -> R.drawable.ic_action_compress
             EditorAction.TOGGLE_TYPING_SPEED -> R.drawable.ic_action_speed
+            EditorAction.TOGGLE_LEARNING_AUTOCORRECT -> R.drawable.ic_action_learning_autocorrect
             EditorAction.TOGGLE_PECK_MODE -> R.drawable.ic_action_touch_app
             EditorAction.TAB -> R.drawable.ic_action_keyboard_tab
             EditorAction.FORWARD_DELETE -> R.drawable.ic_action_forward_delete

@@ -888,4 +888,9 @@
     <string name="gif_remove_error">Could not remove this GIF. Please try again.</string>
     <string name="gif_tile_description">GIF %1$d. Tap to attach; touch and hold to remove.</string>
     <string name="gif_loading">Loading GIFs…</string>
+    <string name="action_toggle_learning_autocorrect">Learning/autocorrect</string>
+    <string name="notice_name_learning_autocorrect">Learning &amp; autocorrect</string>
+    <string name="learning_autocorrect_off">Learning &amp; autocorrect off</string>
+    <string name="learning_autocorrect_on">Learning &amp; autocorrect restored</string>
+    <string name="learning_autocorrect_indicator">L/A off</string>
 </resources>

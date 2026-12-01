@@ -337,6 +337,7 @@ internal class KeyboardViews(private val ime: KineticaIME) {
      * gesture engine is visible at a glance.
      */
     private fun spacebarLabel(): String? {
+        if (ime.config.learningPaused) return ime.getString(R.string.learning_autocorrect_indicator)
         val parts = ArrayList<String>(2)
         // Under Follow the code is the language the typing leans to.
         val named = if (ime.config.languageMode == LanguageMode.FOLLOW) {

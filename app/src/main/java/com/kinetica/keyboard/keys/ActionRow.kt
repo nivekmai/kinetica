@@ -74,6 +74,7 @@ object ActionRow {
         EditorAction.TOGGLE_NUMBER_ROW,
         EditorAction.TOGGLE_TIDY_SPACES,
         EditorAction.TOGGLE_TYPING_SPEED,
+        EditorAction.TOGGLE_LEARNING_AUTOCORRECT,
         EditorAction.TOGGLE_PECK_MODE,
         EditorAction.TAB,
         EditorAction.ESCAPE,
@@ -144,6 +145,7 @@ object ActionRow {
         EditorAction.TOGGLE_NUMBER_ROW -> "123" // not `#`, which a letter's list may hold as text
         EditorAction.TOGGLE_TIDY_SPACES -> "‿" // not `⎵`, which sat next to autospace's `␣`
         EditorAction.TOGGLE_TYPING_SPEED -> "wpm" // what the readout says, as `123` does
+        EditorAction.TOGGLE_LEARNING_AUTOCORRECT -> "L/A"
         EditorAction.TOGGLE_PECK_MODE -> "TAP"   // what the spacebar says in peck-type
         EditorAction.TAB -> "⇥"
         EditorAction.ESCAPE -> "⎋"            // ISO 9995-7, the escape symbol
@@ -340,6 +342,7 @@ object ActionRow {
         EditorAction.TOGGLE_NUMBER_ROW -> Notice.Toggle(action, !before.numberRow)
         EditorAction.TOGGLE_TIDY_SPACES -> Notice.Toggle(action, !before.tidySpaces)
         EditorAction.TOGGLE_TYPING_SPEED -> Notice.Toggle(action, !before.typingSpeed)
+        EditorAction.TOGGLE_LEARNING_AUTOCORRECT -> Notice.Toggle(action, before.learningPaused)
         EditorAction.TOGGLE_PECK_MODE -> Notice.Toggle(action, !before.peckMode)
         EditorAction.CTRL_NEXT -> Notice.Toggle(action, !before.ctrlPending)
         EditorAction.SELECT_MODE -> Notice.Toggle(action, !before.selecting)
@@ -371,6 +374,7 @@ object ActionRow {
         val tidySpaces: Boolean = false,
         val typingSpeed: Boolean = false,
         val peckMode: Boolean = false,
+        val learningPaused: Boolean = false,
         val ctrlPending: Boolean = false,
         val selecting: Boolean = false,
     )
