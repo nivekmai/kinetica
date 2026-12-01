@@ -465,6 +465,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
     }
 
     internal fun openVoiceTyping() {
+        clips.close("openVoiceTyping")
         emojiSearch.close("openVoiceTyping")
         closeGifs()
         closeNavigation()
@@ -563,6 +564,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
     }
 
     private fun openNavigation() {
+        clips.close("openNavigation")
         emojiSearch.close("openNavigation")
         closeGifs()
         if (navigationPanel != null || currentInputConnection == null) return
@@ -625,6 +627,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
     }
 
     internal fun openGifs() {
+        clips.close("openGifs")
         emojiSearch.close("openGifs")
         closeGifs()
         closeNavigation()

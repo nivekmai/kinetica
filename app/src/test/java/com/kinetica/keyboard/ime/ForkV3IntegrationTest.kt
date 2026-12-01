@@ -7,8 +7,8 @@ import org.junit.Test
 
 /** Guards the integration seams moved by v3; actual IME focus/visibility needs a phone. */
 class ForkV3IntegrationTest {
-    private fun body(signature: String): String {
-        val src = ImeSources.declaring(signature).text
+    private fun body(signature: String, file: String? = null): String {
+        val src = if (file == null) ImeSources.declaring(signature).text else ImeSources.all().single { it.name == file }.text
         val start = src.indexOf(signature)
         return src.substring(start, src.indexOf("\n    }", start))
     }
@@ -30,9 +30,19 @@ class ForkV3IntegrationTest {
             assertTrue("$name leaves emoji search consuming keyboard input", b.contains("emojiSearch.close("))
             assertTrue(b.indexOf("emojiSearch.close(") < b.indexOf("views.closeEmojiPicker()"))
         }
-        val search = body("fun open(src: String)")
+        val search = body("fun open(src: String)", "EmojiSearchMode.kt")
         for (close in listOf("closeGifs", "closeNavigation", "closeVoiceTyping")) {
             assertTrue(search.indexOf("ime.$close()") in 0 until search.indexOf("container.showEmojiSearch("))
+        }
+    }
+
+    @Test fun clipboardAndForkPanelsAreMutuallyExclusive() {
+        for (name in listOf("openVoiceTyping", "openNavigation", "openGifs")) {
+            assertTrue(body("fun $name()").contains("clips.close("))
+        }
+        val clips = body("fun open(src: String)", "ClipKeeper.kt")
+        for (close in listOf("closeGifs", "closeNavigation", "closeVoiceTyping")) {
+            assertTrue(clips.indexOf("ime.$close()") in 0 until clips.indexOf("container.showClipPane("))
         }
     }
 

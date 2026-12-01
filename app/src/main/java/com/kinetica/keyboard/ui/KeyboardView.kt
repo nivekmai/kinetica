@@ -1469,7 +1469,7 @@ class KeyboardView @JvmOverloads constructor(
                 spaceChordFired = false
                 val r = keyRects.getOrNull(keyIdx)
                 spaceController.onDown(x, r?.left ?: 0f, r?.width() ?: 0f, y,
-                    if (spaceController.verticalSwipeBound) Float.POSITIVE_INFINITY else (keyRects.minOfOrNull { it.width() } ?: width / 10f) * KineticaConstants.NAV_SWIPE_UP_KW)
+                    (keyRects.minOfOrNull { it.width() } ?: width / 10f) * KineticaConstants.NAV_SWIPE_UP_KW)
                 if (chordLabelsEnabled) {
                     holdHandler.postDelayed(spaceLabelRunnable, maxOf(spaceChordArmMs, SPACE_LABEL_MIN_DELAY_MS))
                 }

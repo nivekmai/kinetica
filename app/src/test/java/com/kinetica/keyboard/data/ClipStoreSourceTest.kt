@@ -88,7 +88,9 @@ class ClipStoreSourceTest {
         // Exclusions only: an include would drop everything else from the backup.
         assertFalse(full.contains("<include"))
         assertFalse(rules.contains("<include"))
-        assertFalse(manifest.contains("android.permission.INTERNET"))
+        // This fork uses Internet for explicit GIF searches and model downloads.
+        // Clipboard history remains in noBackupFilesDir with both exclusions above.
+        assertTrue(manifest.contains("android.permission.INTERNET"))
     }
 
     @Test

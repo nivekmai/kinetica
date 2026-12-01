@@ -248,12 +248,12 @@ class InputContainerView(
         if (bar.parent == null) addView(bar, indexOfChild(suggestionBar),
             LayoutParams(LayoutParams.MATCH_PARENT, maxOf(suggestionBar.layoutParams.height,
                 (48 * resources.displayMetrics.density).toInt())))
-        suggestionBar.visibility = GONE
+        coverBarSlot()
     }
 
     fun hideVoiceBar(bar: View) {
         removeView(bar)
-        suggestionBar.visibility = VISIBLE
+        restoreBarSlot()
     }
 
     /** Same footprint as the keyboard; the blank suggestion strip keeps the editor steady. */
@@ -263,6 +263,7 @@ class InputContainerView(
         addView(panel, indexOfChild(keyboardView),
             LayoutParams(LayoutParams.MATCH_PARENT, panelHeight()))
         keyboardView.visibility = GONE
+        coverBarSlot()
         suggestionBar.visibility = if (includeSuggestions) GONE else INVISIBLE
     }
 
@@ -271,7 +272,8 @@ class InputContainerView(
         navigation = null
         panelIncludesSuggestions = false
         keyboardView.visibility = VISIBLE
-        suggestionBar.visibility = VISIBLE
+        coverBarSlot()
+        restoreBarSlot()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

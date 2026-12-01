@@ -129,6 +129,9 @@ internal class ClipKeeper(private val ime: KineticaIME) {
             return
         }
         val container = ime.containerView ?: return
+        ime.closeGifs()
+        ime.closeNavigation()
+        ime.closeVoiceTyping()
         ime.emojiSearch.close("clips")
         ime.views.closeEmojiPicker()
         ime.autospace.cancel()
