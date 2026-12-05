@@ -893,4 +893,20 @@
     <string name="learning_autocorrect_off">Learning &amp; autocorrect off</string>
     <string name="learning_autocorrect_on">Learning &amp; autocorrect restored</string>
     <string name="learning_autocorrect_indicator">L/A off</string>
+    <string name="voice_recognition_engine">Speech recognition engine</string>
+    <string name="voice_engine_google">Google on-device speech</string>
+    <string name="voice_engine_moonshine">Moonshine Medium Streaming · English</string>
+    <string name="voice_moonshine_hint">Experimental local speech recognition. Download the 269 MB English model below, then select Moonshine. No audio leaves your phone. The first start loads the model; wait for Listening before speaking. Google remains available for comparison.</string>
+    <string name="voice_moonshine_download">Download Moonshine Medium (269 MB)</string>
+    <string name="voice_moonshine_cancel">Cancel Moonshine download</string>
+    <string name="voice_moonshine_ready">Moonshine Medium is ready for offline recognition.</string>
+    <string name="voice_moonshine_needed">Download Moonshine Medium in voice settings before starting.</string>
+    <string name="voice_moonshine_not_built">This build does not include Moonshine.</string>
+    <string name="voice_moonshine_raw">Moonshine: model output only</string>
+    <string name="voice_moonshine_raw_hint">Recommended for comparing recognition quality. Bypasses fast formatting, the punctuation model and LLM cleanup for Moonshine only. Turn off to use your existing formatting settings. Android formatting applies only to Google recognition.</string>
+    <string name="voice_moonshine_raw_status">Model output</string>
+    <string name="voice_moonshine_capture">Moonshine Medium · continuous local audio</string>
+    <string name="voice_moonshine_english">This Moonshine model supports English. Select an English keyboard language or switch to Google in voice settings.</string>
+    <string name="voice_moonshine_error">Moonshine could not continue. Tap details, or switch to Google in voice settings.</string>
+    <string name="voice_moonshine_overload">Moonshine could not keep up with live audio. Recording stopped rather than silently dropping words. Try Google recognition on this device.</string>
 </resources>

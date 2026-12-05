@@ -62,6 +62,7 @@ class VoicePanel(context: Context) : LinearLayout(context) {
         if (notify) onAutomaticChanged?.invoke(enabled)
         refresh()
     }
+    fun setMoonshineMode() { captureMode = R.string.voice_moonshine_capture; refresh() }
     fun setCaptureMode(streaming: Boolean) { captureMode = if (streaming) R.string.voice_streaming_mode else R.string.voice_legacy_mode; refresh() }
     fun setStatus(message: Int, alert: Boolean = false) { status = message; refresh(); if (alert) showDetails() }
     fun setDetail(message: Int, explanation: String = "") { detail = message; extra = explanation; refresh() }
@@ -80,6 +81,7 @@ class VoicePanel(context: Context) : LinearLayout(context) {
     private fun refresh() {
         micLabel.text = context.getString(when {
             status == R.string.voice_listening -> R.string.voice_mic_listening
+            status == R.string.voice_finishing -> R.string.voice_mic_finishing
             !recording -> R.string.voice_mic_paused
             status == R.string.voice_starting -> R.string.voice_mic_starting
             else -> R.string.voice_mic_finishing

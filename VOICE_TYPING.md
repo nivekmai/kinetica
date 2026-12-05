@@ -1160,3 +1160,49 @@ ASR-quality fix or on-device latency improvement is claimed.
 Version 2.0.10-voice-dev (84), same package and signing certificate as v10.
 APK: `build/voice-artifacts/kinetica-voice-dev-v11-arm64.apk` (19,130,220 bytes).
 SHA-256: `abb0fd308e668a7183c1c947c5915ed91a32ab686ae2cdc9d88831d7fc54b4ca`.
+
+
+## Experimental Moonshine Medium recognition
+
+Voice settings → Download Moonshine Medium (269 MB), then choose **Moonshine
+Medium Streaming · English** as the speech recognition engine. Wait for Listening
+before speaking: model loading happens off the UI thread before microphone capture.
+The download follows the Wi-Fi-only switch and is managed by Android; reopen voice
+settings to verify/install completed downloads. Each of the eight files is checked
+against its pinned size and SHA-256. No account or server transcription is involved.
+
+**Moonshine: model output only** defaults on. It bypasses fast capitalization,
+small punctuation and heavy LLM cleanup for this engine; Google preferences are
+preserved. Disable it to experiment with those existing postprocessors. Android
+formatting still only applies to Google. This model is English-only; other keyboard
+languages show a clear error rather than silently using a different recognizer.
+
+Capture runs on its own thread while native decoding runs on a serial worker.
+Native snapshots update finalized and provisional text in one editor render.
+Silence does not restart the microphone. Pause stops capture, drains queued audio
+and forces a final decode; resume starts a new stream after draining. Leaving the
+field or typing abandons the stream and suppresses late callbacks. A bounded ~10s
+audio queue fails visibly if inference cannot keep up rather than dropping audio.
+Diagnostics retain the existing opt-in audio capture and now include engine, model
+revision, raw hypotheses, decode time and queue depth. Native load/inference is not
+interruptible mid-call; cancel prevents further editor updates and releases the
+model on that worker when the call returns.
+
+Build: `python3 tools/voice-smoke/prepare_moonshine.py`, then add
+`-PvoiceMoonshine=true` alongside the existing LLM/punctuation flags. SDK 0.1.6 is
+SHA-256 pinned. Its minimal ORT is kept separate from sherpa's full runtime by
+equal-length ELF SONAME/NEEDED renaming; no arbitrary pick-first runtime selection.
+The ordinary build uses an unavailable stub and does not require this SDK.
+
+Phone validation (not covered by JVM tests):
+1. Download, background setup, reopen it: progress survives and only verified files
+   become ready. Cancel midway and retry; disable networking after installation.
+2. Choose Moonshine, leave model-output-only on. Dictate the same list and time
+   examples as Google. Compare wrong words, punctuation, capitalization and delay.
+3. Pause between clauses for 1, 3 and 10 seconds; words after silence must remain.
+4. Pause mid-word, resume, then switch fields or type while decoding: no duplicate
+   final, text in the wrong field, or microphone left running.
+5. Dictate for several minutes; check responsiveness, heat and diagnostics queue
+   depth. No Pixel speed/accuracy claim is made until this test is run.
+6. Turn model-output-only off and use small punctuation; then return to Google.
+   Both native engines must load and old Google formatting preferences must remain.

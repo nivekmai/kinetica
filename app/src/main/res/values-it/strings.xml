@@ -849,4 +849,20 @@
     <string name="learning_autocorrect_off">Apprendimento e correzione disattivati</string>
     <string name="learning_autocorrect_on">Apprendimento e correzione ripristinati</string>
     <string name="learning_autocorrect_indicator">L/A off</string>
+    <string name="voice_recognition_engine">Motore di riconoscimento vocale</string>
+    <string name="voice_engine_google">Riconoscimento Google sul dispositivo</string>
+    <string name="voice_engine_moonshine">Moonshine Medium Streaming · Inglese</string>
+    <string name="voice_moonshine_hint">Riconoscimento vocale locale sperimentale. Scarica il modello inglese da 269 MB qui sotto, quindi seleziona Moonshine. Nessun audio lascia il telefono. Il primo avvio carica il modello: attendi lo stato di ascolto prima di parlare. Google resta disponibile per il confronto.</string>
+    <string name="voice_moonshine_download">Scarica Moonshine Medium (269 MB)</string>
+    <string name="voice_moonshine_cancel">Annulla il download di Moonshine</string>
+    <string name="voice_moonshine_ready">Moonshine Medium è pronto per il riconoscimento offline.</string>
+    <string name="voice_moonshine_needed">Scarica Moonshine Medium nelle impostazioni vocali prima di iniziare.</string>
+    <string name="voice_moonshine_not_built">Questa versione non include Moonshine.</string>
+    <string name="voice_moonshine_raw">Moonshine: solo testo del modello</string>
+    <string name="voice_moonshine_raw_hint">Consigliato per confrontare la qualità del riconoscimento. Disattiva la formattazione rapida, il modello di punteggiatura e la revisione LLM solo per Moonshine. Disattiva questa opzione per usare le impostazioni di formattazione esistenti. La formattazione Android si applica solo a Google.</string>
+    <string name="voice_moonshine_raw_status">Testo del modello</string>
+    <string name="voice_moonshine_capture">Moonshine Medium · audio locale continuo</string>
+    <string name="voice_moonshine_english">Questo modello Moonshine supporta solo la lingua inglese. Seleziona una tastiera inglese o passa a Google nelle impostazioni vocali.</string>
+    <string name="voice_moonshine_error">Moonshine non ha potuto continuare. Tocca i dettagli o passa a Google nelle impostazioni vocali.</string>
+    <string name="voice_moonshine_overload">Moonshine non riesce a elaborare il parlato in tempo reale. La registrazione si è fermata per evitare di perdere parole senza avviso. Prova Google su questo dispositivo.</string>
 </resources>

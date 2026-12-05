@@ -20,6 +20,9 @@ import com.kinetica.keyboard.R
 
 /** Permission and explicitly requested model downloads live outside the keyboard panel. */
 class VoiceSetupActivity : Activity() {
+    private lateinit var moonshineStatus: TextView
+    private lateinit var moonshineDownload: Button
+    private lateinit var moonshineCancel: Button
     private lateinit var status: TextView
     private lateinit var permission: Button
     private lateinit var wifi: Switch
@@ -49,8 +52,37 @@ class VoiceSetupActivity : Activity() {
         button(R.string.voice_instructions) {
             startActivity(Intent(this, CleanupInstructionsActivity::class.java))
         }
-        label(R.string.voice_punctuation_engine)
         val voicePrefs = getSharedPreferences("voice", MODE_PRIVATE)
+        label(R.string.voice_recognition_engine)
+        content.addView(RadioGroup(this).apply {
+            for ((engine, title) in listOf(MoonshineModel.GOOGLE to R.string.voice_engine_google,
+                MoonshineModel.MEDIUM to R.string.voice_engine_moonshine)) {
+                addView(RadioButton(this@VoiceSetupActivity).apply {
+                    id = View.generateViewId(); tag = engine; setText(title)
+                    isEnabled = engine != MoonshineModel.MEDIUM || MoonshineBackend.available
+                    isChecked = voicePrefs.getString(MoonshineModel.ENGINE_PREF, MoonshineModel.GOOGLE) == engine
+                })
+            }
+            setOnCheckedChangeListener { group, id ->
+                (group.findViewById<RadioButton>(id)?.tag as? String)?.let {
+                    voicePrefs.edit().putString(MoonshineModel.ENGINE_PREF, it).apply()
+                }
+            }
+        })
+        label(R.string.voice_moonshine_hint)
+        moonshineStatus = TextView(this).also { content.addView(it) }
+        moonshineDownload = button(R.string.voice_moonshine_download) {
+            MoonshineModelStore.download(this, getPreferences(MODE_PRIVATE).getBoolean("wifi", true))
+            refresh()
+        }
+        moonshineCancel = button(R.string.voice_moonshine_cancel) { MoonshineModelStore.cancel(this); refresh() }
+        content.addView(Switch(this).apply {
+            setText(R.string.voice_moonshine_raw)
+            isChecked = voicePrefs.getBoolean(MoonshineModel.RAW_PREF, true)
+            setOnCheckedChangeListener { _, enabled -> voicePrefs.edit().putBoolean(MoonshineModel.RAW_PREF, enabled).apply() }
+        })
+        label(R.string.voice_moonshine_raw_hint)
+        label(R.string.voice_punctuation_engine)
         val selectedPunctuation = voicePrefs.getString(PunctuationText.PREFERENCE, null)
             ?: if (PunctuationBackend.bundled) PunctuationText.SMALL else
                 if (voicePrefs.getBoolean("android_formatting", true)) PunctuationText.ANDROID else PunctuationText.OFF
@@ -140,6 +172,9 @@ class VoiceSetupActivity : Activity() {
     }
 
     private fun refresh() {
+        moonshineStatus.text = if (MoonshineBackend.available) MoonshineModelStore.progress(this) else getString(R.string.voice_moonshine_not_built)
+        moonshineDownload.isEnabled = MoonshineBackend.available && !MoonshineModelStore.busy(this) && !MoonshineModelStore.ready(this)
+        moonshineCancel.isEnabled = MoonshineModelStore.busy(this)
         permission.isEnabled = checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
         val progress = VoiceModelStore.progress(this)
         val busy = VoiceModelStore.busy(this)

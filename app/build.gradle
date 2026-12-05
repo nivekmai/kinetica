@@ -35,6 +35,12 @@ def noticesDir = layout.buildDirectory.dir('generated/notices')
 
 // Optional experimental local cleanup. The ordinary build remains speech-only and has no
 // native toolchain requirement. This property is an explicit, reproducible build input.
+def voiceMoonshine = providers.gradleProperty('voiceMoonshine').orNull == 'true'
+def moonshineDir = rootProject.file('build/voice-moonshine')
+if (voiceMoonshine && !new File(moonshineDir, 'moonshine-isolated-0.1.6.aar').isFile()) {
+    throw new GradleException('Run python3 tools/voice-smoke/prepare_moonshine.py before -PvoiceMoonshine=true')
+}
+
 def voiceLlm = providers.gradleProperty('voiceLlm').orNull == 'true'
 def voicePunctuation = providers.gradleProperty('voicePunctuation').orNull == 'true'
 def punctuationDir = rootProject.file('build/voice-punctuation')
@@ -73,8 +79,8 @@ android {
         applicationId "com.kinetica.keyboard"
         minSdk 26
         targetSdk 34
-        versionCode 140
-        versionName "3.2.0-voice.1"
+        versionCode 141
+        versionName "3.2.0-voice.2"
         if (voiceLlm) {
             ndk { abiFilters 'arm64-v8a' }
             externalNativeBuild {
@@ -90,6 +96,7 @@ android {
     sourceSets {
         main {
             assets.srcDirs += noticesDir
+            java.srcDirs += voiceMoonshine ? 'src/moonshine/java' : 'src/noMoonshine/java'
             java.srcDirs += voicePunctuation ? 'src/punctuation/java' : 'src/noPunctuation/java'
             if (voicePunctuation) assets.srcDirs += new File(punctuationDir, 'assets')
         }
@@ -159,6 +166,8 @@ tasks.register('copyThirdPartyNotices', Copy) {
 preBuild.dependsOn copyThirdPartyNotices
 
 dependencies {
+    // Low-level JNI only: no SDK microphone, network, TTS or WorkManager helpers.
+    if (voiceMoonshine) implementation files(new File(moonshineDir, 'moonshine-isolated-0.1.6.aar'))
     if (voicePunctuation) implementation files(new File(punctuationDir, 'sherpa-onnx-1.13.8.aar'))
     implementation 'androidx.core:core-ktx:1.13.1'
     implementation 'androidx.appcompat:appcompat:1.7.0'
