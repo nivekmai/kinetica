@@ -26,16 +26,19 @@ class VoiceSession(
 ) {
     private val handler = Handler(Looper.getMainLooper())
     private val prefs = context.getSharedPreferences("voice", Context.MODE_PRIVATE)
+    private val useMoonshine = prefs.getString(MoonshineModel.ENGINE_PREF, MoonshineModel.GOOGLE) == MoonshineModel.MEDIUM
+    private val modelOutputOnly = useMoonshine && prefs.getBoolean(MoonshineModel.RAW_PREF, true)
     // Capture the setting once, including across compatibility-mode restarts.
     private val punctuationMode = prefs.getString(PunctuationText.PREFERENCE, null)
         ?: if (PunctuationBackend.bundled) PunctuationText.SMALL else
             if (prefs.getBoolean("android_formatting", true)) PunctuationText.ANDROID else PunctuationText.OFF
-    private val smallPunctuation = punctuationMode == PunctuationText.SMALL &&
+    private val smallPunctuation = !modelOutputOnly && punctuationMode == PunctuationText.SMALL &&
         PunctuationBackend.bundled && FastVoiceFormatting.supports(language)
-    private val androidFormatting = Build.VERSION.SDK_INT >= 33 && punctuationMode == PunctuationText.ANDROID
+    private val androidFormatting = !useMoonshine && Build.VERSION.SDK_INT >= 33 && punctuationMode == PunctuationText.ANDROID
     private val protectedWords = FastVoiceFormatting.protectedWords(prefs.getString(FastVoiceFormatting.PROTECTED_WORDS_PREFERENCE, null))
-    private val draft = VoiceDraft(precedingText, prefs.getBoolean(FastVoiceFormatting.PREFERENCE, true), language, protectedWords, smallPunctuation)
+    private val draft = VoiceDraft(precedingText, !modelOutputOnly && prefs.getBoolean(FastVoiceFormatting.PREFERENCE, true), language, protectedWords, smallPunctuation)
     private var recognizer: SpeechRecognizer? = null
+    private var moonshine: MoonshineBackend? = null
     private var audioSource: VoiceAudioSource? = null
     private var streamingUnavailable = false
     private var recognitionRun: VoiceRecognitionRun? = null
@@ -81,10 +84,14 @@ class VoiceSession(
             "android_formatting_requested" to androidFormatting,
             "small_punctuation" to smallPunctuation, "punctuation_mode" to punctuationMode,
             "android_formatting_strategy" to if (androidFormatting) "latency" else "off")
-        panel.setAutomatic(prefs.getBoolean("automatic_cleanup", true), notify = false)
+        diagnostic?.event("recognition_engine", "engine" to if (useMoonshine) MoonshineModel.MEDIUM else MoonshineModel.GOOGLE,
+            "model_revision" to if (useMoonshine) MoonshineModel.REVISION else "android", "model_output_only" to modelOutputOnly)
+        panel.setAutomatic(!modelOutputOnly && prefs.getBoolean("automatic_cleanup", true), notify = false)
+        panel.auto.isEnabled = !modelOutputOnly
+        if (modelOutputOnly) panel.setPunctuation(R.string.voice_moonshine_raw_status)
         cleanup.setEnabled(panel.automatic, now())
         if (smallPunctuation) panel.setPunctuation(R.string.voice_punctuation_ready)
-        else if (punctuationMode == PunctuationText.SMALL) panel.setPunctuation(R.string.voice_punctuation_unavailable)
+        else if (!modelOutputOnly && punctuationMode == PunctuationText.SMALL) panel.setPunctuation(R.string.voice_punctuation_unavailable)
         panel.onAutomaticChanged = { enabled ->
             prefs.edit().putBoolean("automatic_cleanup", enabled).apply()
             diagnostic?.event("automatic_cleanup", "enabled" to enabled)
@@ -138,7 +145,8 @@ class VoiceSession(
     }
 
     private fun listen() {
-        if (closed || !armed || recognizer != null) return
+        if (closed || !armed || recognizer != null || moonshine != null) return
+        if (useMoonshine) { listenMoonshine(); return }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) { fail(R.string.voice_unsupported); return }
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             fail(R.string.voice_permission_needed); return
@@ -279,6 +287,52 @@ class VoiceSession(
         }
     }
 
+    private fun listenMoonshine() {
+        if (!MoonshineBackend.available) { fail(R.string.voice_moonshine_not_built); return }
+        if (!MoonshineModel.supports(language)) { fail(R.string.voice_moonshine_english); return }
+        if (!MoonshineModelStore.ready(context)) { fail(R.string.voice_moonshine_needed); return }
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            fail(R.string.voice_permission_needed); return
+        }
+        stopping = false
+        panel.setMoonshineMode()
+        setStatus(R.string.voice_starting)
+        diagnostic?.event("recognizer_start", "engine" to MoonshineModel.MEDIUM, "streaming" to true, "language" to language)
+        lateinit var active: MoonshineBackend
+        active = MoonshineBackend(context, diagnostic, ++audioId,
+            onReady = { if (!closed && moonshine === active && armed) setStatus(R.string.voice_listening) },
+            onText = { updates ->
+                if (!closed && moonshine === active) {
+                    val hadFinalSpeech = MoonshineTranscript.applyToDraft(draft, updates)
+                    if (render("moonshine_snapshot") && hadFinalSpeech) finalized()
+                }
+            },
+            onFinished = {
+                if (!closed && moonshine === active) {
+                    moonshine = null
+                    active.close()
+                    val hadPartial = draft.partial.isNotBlank()
+                    draft.finish()
+                    if (render("moonshine_stopped")) {
+                        if (hadPartial) finalized()
+                        setStatus(if (armed) R.string.voice_continuing else R.string.voice_paused)
+                        buttons()
+                        if (armed) handler.post(restart)
+                    }
+                }
+            },
+            onError = { message, explanation ->
+                if (!closed && moonshine === active) {
+                    draft.finish()
+                    render("moonshine_error_final")
+                    setCleanupDetail(message, explanation)
+                    fail(message)
+                }
+            })
+        moonshine = active
+        active.start()
+    }
+
     private fun hypotheses(kind: String, results: Bundle?) {
         diagnostic?.event("asr_hypotheses", "callback" to kind,
             "android_formatting_requested" to androidFormatting,
@@ -304,6 +358,12 @@ class VoiceSession(
     }
 
     private fun stopUtterance() {
+        moonshine?.let {
+            stopping = true
+            setStatus(R.string.voice_finishing)
+            it.finish()
+            return
+        }
         if (recognizer == null) {
             if (smallPunctuation) render("paused")
             setStatus(R.string.voice_paused); return
@@ -334,7 +394,7 @@ class VoiceSession(
 
     private fun render(source: String): Boolean {
         if (closed) return false
-        draft.punctuationComplete = !armed && recognizer == null
+        draft.punctuationComplete = !armed && recognizer == null && moonshine == null
         if (draft.text != draft.textWithoutFastFormatting) diagnostic?.event("fast_format",
             "source" to source, "before" to draft.textWithoutFastFormatting, "after" to draft.text)
         diagnostic?.event("draft_render", "source" to source, "text" to draft.text, "original" to draft.original,
@@ -484,6 +544,9 @@ class VoiceSession(
     }
 
     private fun releaseRecognizer() {
+        val oldMoonshine = moonshine
+        moonshine = null
+        oldMoonshine?.close()
         handler.removeCallbacks(timeout)
         handler.removeCallbacks(readyTimeout)
         handler.removeCallbacks(finishTimeout)

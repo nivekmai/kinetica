@@ -113,6 +113,13 @@ object KineticaConstants {
     // Check fidelity in both directions: don't accept a tidy list that drops its introduction.
     const val VOICE_CLEANUP_WORD_COVERAGE = 0.65
     // Recognition services accept mono 16-bit PCM at 16 kHz for streamed audio.
+    // Moonshine: update twice per second; bound capture backlog to about 10 seconds.
+    const val MOONSHINE_UPDATE_SECONDS = 0.5
+    // Adapt to a slow decode without letting one long stall suppress updates indefinitely.
+    const val MOONSHINE_MAX_UPDATE_SECONDS = 5.0
+    const val MOONSHINE_AUDIO_QUEUE_CHUNKS = 320
+    // Wake promptly for graceful pause/cancellation even when the microphone is silent.
+    const val MOONSHINE_QUEUE_POLL_MS = 50L
     const val VOICE_SAMPLE_RATE = 16000
     // Read 32 ms at a time; keep 250 ms in the AudioRecord device buffer.
     const val VOICE_AUDIO_CHUNK_BYTES = 1024
