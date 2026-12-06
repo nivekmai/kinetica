@@ -25,18 +25,16 @@ class VoiceSession(
     precedingText: String = "",
 ) {
     private val handler = Handler(Looper.getMainLooper())
-    private val prefs = context.getSharedPreferences("voice", Context.MODE_PRIVATE)
-    private val useMoonshine = prefs.getString(MoonshineModel.ENGINE_PREF, MoonshineModel.GOOGLE) == MoonshineModel.MEDIUM
-    private val modelOutputOnly = useMoonshine && prefs.getBoolean(MoonshineModel.RAW_PREF, true)
-    // Capture the setting once, including across compatibility-mode restarts.
-    private val punctuationMode = prefs.getString(PunctuationText.PREFERENCE, null)
-        ?: if (PunctuationBackend.bundled) PunctuationText.SMALL else
-            if (prefs.getBoolean("android_formatting", true)) PunctuationText.ANDROID else PunctuationText.OFF
-    private val smallPunctuation = !modelOutputOnly && punctuationMode == PunctuationText.SMALL &&
-        PunctuationBackend.bundled && FastVoiceFormatting.supports(language)
-    private val androidFormatting = !useMoonshine && Build.VERSION.SDK_INT >= 33 && punctuationMode == PunctuationText.ANDROID
+    private val prefs = VoicePreferences.get(context)
+    // UI and runtime share one policy, captured for this session (including restarts).
+    private val options = VoicePreferences.read(prefs)
+    private val useMoonshine = options.moonshine
+    private val modelOutputOnly = options.modelOutputOnly
+    private val punctuationMode = options.punctuation
+    private val smallPunctuation = punctuationMode == PunctuationText.SMALL && FastVoiceFormatting.supports(language)
+    private val androidFormatting = punctuationMode == PunctuationText.ANDROID
     private val protectedWords = FastVoiceFormatting.protectedWords(prefs.getString(FastVoiceFormatting.PROTECTED_WORDS_PREFERENCE, null))
-    private val draft = VoiceDraft(precedingText, !modelOutputOnly && prefs.getBoolean(FastVoiceFormatting.PREFERENCE, true), language, protectedWords, smallPunctuation)
+    private val draft = VoiceDraft(precedingText, options.fastFormatting, language, protectedWords, smallPunctuation)
     private var recognizer: SpeechRecognizer? = null
     private var moonshine: MoonshineBackend? = null
     private var audioSource: VoiceAudioSource? = null
@@ -86,14 +84,14 @@ class VoiceSession(
             "android_formatting_strategy" to if (androidFormatting) "latency" else "off")
         diagnostic?.event("recognition_engine", "engine" to if (useMoonshine) MoonshineModel.MEDIUM else MoonshineModel.GOOGLE,
             "model_revision" to if (useMoonshine) MoonshineModel.REVISION else "android", "model_output_only" to modelOutputOnly)
-        panel.setAutomatic(!modelOutputOnly && prefs.getBoolean("automatic_cleanup", true), notify = false)
-        panel.auto.isEnabled = !modelOutputOnly
+        panel.auto.isEnabled = options.cleanupAvailable
+        panel.setAutomatic(options.automaticCleanup, notify = false)
         if (modelOutputOnly) panel.setPunctuation(R.string.voice_moonshine_raw_status)
         cleanup.setEnabled(panel.automatic, now())
         if (smallPunctuation) panel.setPunctuation(R.string.voice_punctuation_ready)
         else if (!modelOutputOnly && punctuationMode == PunctuationText.SMALL) panel.setPunctuation(R.string.voice_punctuation_unavailable)
         panel.onAutomaticChanged = { enabled ->
-            prefs.edit().putBoolean("automatic_cleanup", enabled).apply()
+            prefs.edit().putBoolean(VoiceOptions.cleanupKey(options.engine), enabled).apply()
             diagnostic?.event("automatic_cleanup", "enabled" to enabled)
             cleanup.setEnabled(enabled, now())
             clearCleanupTimeout()

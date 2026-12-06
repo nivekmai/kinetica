@@ -2,7 +2,7 @@
 <resources>
     <string name="voice_app_settings">Android app settings</string>
     <string name="voice_permission_denied">Microphone permission was not granted. You can allow it in Android app settings.</string>
-    <string name="voice_setup">Voice setup</string>
+    <string name="voice_setup">Voice typing</string>
     <string name="voice_punctuation_engine">Punctuation</string>
     <string name="voice_punctuation_not_built">The small punctuation model is not included in this build. Android punctuation is available on supported devices. Changes apply to the next voice session.</string>
     <string name="voice_punctuation_small">Small local model · English · 7 MB (experimental)</string>
@@ -38,7 +38,7 @@
     <string name="voice_busy">The speech recognizer is busy. Try again shortly.</string>
     <string name="voice_error">Local recognition failed. Check microphone access and installed speech languages.</string>
     <string name="voice_private">Voice typing is unavailable in password fields or without a text editor.</string>
-    <string name="voice_model_needed">Download a cleanup model in Models / setup. Speech still works without one.</string>
+    <string name="voice_model_needed">Download a cleanup model in Voice settings → LLM cleanup. Speech works without one.</string>
     <string name="voice_setup_explanation">Speech and cleanup run on this device. Internet is used only when you choose to download a model from Hugging Face. Audio and transcripts are never automatically uploaded. Optional diagnostic recording saves audio and text locally for explicit export. Automatic cleanup edits dictated words, not instructions into messages; review your text before sending. Install speech languages through your Android speech provider if needed.</string>
     <string name="voice_grant_permission">Allow microphone</string>
     <string name="voice_import_model">Import GGUF model</string>
@@ -51,8 +51,8 @@
     <string name="voice_pause">Pause</string>
     <string name="voice_resume">Resume</string>
     <string name="voice_undo">Undo cleanup</string>
-    <string name="voice_models">Models / setup</string>
-    <string name="voice_auto">Automatic cleanup</string>
+    <string name="voice_models">Voice settings</string>
+    <string name="voice_auto">LLM cleanup</string>
     <string name="voice_live_hint">Type any key to leave dictation. Tap or hold an icon for its status or action.</string>
     <string name="voice_paused">Paused — text is already inserted.</string>
     <string name="voice_continuing">Continuing dictation…</string>
@@ -76,8 +76,8 @@
     <string name="voice_download_ready">Model verified and selected. Return to your text field to use voice typing.</string>
     <string name="voice_download_cancelled">Download / import cancelled.</string>
     <string name="voice_remove_failed">Could not remove the model. Try again after cleanup finishes.</string>
-    <string name="voice_auto_on">Automatic cleanup on — tap to turn off</string>
-    <string name="voice_auto_off">Automatic cleanup off — tap to turn on</string>
+    <string name="voice_auto_on">LLM cleanup on — tap to turn off</string>
+    <string name="voice_auto_off">LLM cleanup off — tap to turn on</string>
     <string name="voice_compatibility">This speech provider did not accept continuous audio. Using compatibility mode; pauses may still cause gaps.</string>
     <string name="voice_shortcuts_hint">Configure the microphone in suggestion bar or ?123 menu settings. Chords and edge swipes offer Voice typing alongside Paste and Copy. Enter :voice_typing in an Enter, letter or punctuation alternate list. Comma and period keys also offer Voice typing in Size and layout settings.</string>
     <string name="voice_continuous_audio">Continuous audio across pauses (Android 13+)</string>
@@ -85,7 +85,7 @@
     <string name="voice_settings_summary">Microphone shortcuts, continuous dictation and local cleanup models</string>
     <string name="voice_streaming_mode">Continuous audio</string>
     <string name="voice_legacy_mode">Compatibility mode — gaps between utterances are possible</string>
-    <string name="voice_instructions">Cleanup instructions</string>
+    <string name="voice_instructions">LLM cleanup instructions</string>
     <string name="voice_instructions_hint">Choose a preset or edit the instructions, then tap Save. Your transcript is appended automatically. Maximum %1$d characters. Cleanup checks may keep the original text when edits change too much.</string>
     <string name="voice_preset_light">Light</string>
     <string name="voice_preset_clean">Clean</string>
@@ -113,7 +113,7 @@
     <string name="voice_ai_working">Cleaning earlier text…</string>
     <string name="voice_ai_waiting">Cleanup waiting</string>
     <string name="voice_cleanup_ready">Cleanup ready</string>
-    <string name="voice_cleanup_off">AI cleanup off</string>
+    <string name="voice_cleanup_off">LLM cleanup off</string>
     <string name="voice_no_changes">Model returned no edits</string>
     <string name="voice_short_timeout">Timed out · Details</string>
     <string name="voice_short_limit">Limit reached · Details</string>

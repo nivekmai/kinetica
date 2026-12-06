@@ -1171,9 +1171,10 @@ The download follows the Wi-Fi-only switch and is managed by Android; reopen voi
 settings to verify/install completed downloads. Each of the eight files is checked
 against its pinned size and SHA-256. No account or server transcription is involved.
 
-**Moonshine: model output only** defaults on. It bypasses fast capitalization,
-small punctuation and heavy LLM cleanup for this engine; Google preferences are
-preserved. Disable it to experiment with those existing postprocessors. Android
+**Additional formatting** defaults off for Moonshine. With it off, Moonshine
+keeps its own text and bypasses fast capitalization, small punctuation and LLM
+cleanup. Enable it to experiment with those extra passes. Google and Moonshine
+retain separate punctuation, capitalization and cleanup-enable preferences. Android
 formatting still only applies to Google. This model is English-only; other keyboard
 languages show a clear error rather than silently using a different recognizer.
 
@@ -1197,12 +1198,48 @@ The ordinary build uses an unavailable stub and does not require this SDK.
 Phone validation (not covered by JVM tests):
 1. Download, background setup, reopen it: progress survives and only verified files
    become ready. Cancel midway and retry; disable networking after installation.
-2. Choose Moonshine, leave model-output-only on. Dictate the same list and time
+2. Choose Moonshine, leave Additional formatting off. Dictate the same list and time
    examples as Google. Compare wrong words, punctuation, capitalization and delay.
 3. Pause between clauses for 1, 3 and 10 seconds; words after silence must remain.
 4. Pause mid-word, resume, then switch fields or type while decoding: no duplicate
    final, text in the wrong field, or microphone left running.
 5. Dictate for several minutes; check responsiveness, heat and diagnostics queue
    depth. No Pixel speed/accuracy claim is made until this test is run.
-6. Turn model-output-only off and use small punctuation; then return to Google.
+6. Turn Additional formatting on and use small punctuation; then return to Google.
    Both native engines must load and old Google formatting preferences must remain.
+
+
+## Voice settings organization (v32)
+
+The main screen contains recognition and the formatting options applicable to that
+engine. Google punctuation and microphone compatibility settings never appear for
+Moonshine. The Google compatibility switch, shortcuts and diagnostics are under
+Advanced and shortcuts. Permission requests appear only while permission is missing.
+
+LLM cleanup has its own page with an explicit automatic-cleanup switch, model
+selection/download/import/removal and, when enabled, the prompt editor. The chosen
+LLM model, prompt and protected-name list remain shared; each engine has independent
+punctuation, capitalization and cleanup-enable settings. Existing global preferences
+are copied once for Moonshine, retaining previous effective behavior and leaving
+Google preferences intact. Android-only punctuation becomes Keep recognizer
+punctuation for Moonshine, since it never applied to that engine.
+
+The old Wi-Fi preference is retained and shared by both download pages. Background
+downloads remain cancellable after changing engines or hiding formatting controls.
+Downloaded models and custom cleanup instructions are retained.
+
+Manual UI checks:
+1. Upgrade with Moonshine selected and its old model-output-only switch on: Additional
+   formatting is off; no punctuation, capitalization or LLM controls are shown.
+2. Turn Additional formatting on: only Keep recognizer punctuation and the English
+   small model are offered. Google punctuation/compatibility must remain absent.
+3. Configure different punctuation and cleanup toggles for each engine, switch back
+   and forth, then restart the app. Choices persist independently; voice toolbar
+   cleanup toggles update only the active engine.
+4. Open LLM cleanup, enable it, edit instructions and return. The prompt and selected
+   model persist. Disable it: the main summary says Off and the prompt entry hides.
+5. Start each kind of model download; switch engines or disable extra formatting.
+   Progress and cancellation remain available. Wi-Fi-only changes are blocked while
+   downloads are running and apply to subsequent downloads of either kind.
+6. Expand Advanced, return from diagnostics/shortcuts and rotate the phone: the
+   disclosure stays expanded. Microphone grant controls disappear after granting.

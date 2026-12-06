@@ -54,6 +54,9 @@
         <activity android:name=".voice.VoiceCapitalizationActivity"
             android:label="@string/voice_protected_capitals" android:exported="false" />
 
+        <activity android:name=".voice.VoiceCleanupSettingsActivity"
+            android:label="@string/voice_settings_cleanup" android:exported="false" />
+
         <activity android:name=".voice.VoiceSetupActivity"
             android:label="@string/voice_setup" android:exported="false" />
 

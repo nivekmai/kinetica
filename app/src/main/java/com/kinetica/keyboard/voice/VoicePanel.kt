@@ -57,7 +57,8 @@ class VoicePanel(context: Context) : LinearLayout(context) {
     }
     fun setAutomatic(enabled: Boolean, notify: Boolean = true) {
         automatic = enabled; auto.alpha = if (enabled) 1f else 0.4f; auto.isSelected = enabled
-        auto.contentDescription = context.getString(if (enabled) R.string.voice_auto_on else R.string.voice_auto_off)
+        auto.contentDescription = context.getString(if (!auto.isEnabled) R.string.voice_settings_cleanup_unavailable
+            else if (enabled) R.string.voice_auto_on else R.string.voice_auto_off)
         auto.tooltipText = auto.contentDescription
         if (notify) onAutomaticChanged?.invoke(enabled)
         refresh()

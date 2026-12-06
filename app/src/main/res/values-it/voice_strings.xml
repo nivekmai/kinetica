@@ -24,7 +24,7 @@
     <string name="voice_fast_inactive">Formattazione rapida: disattivata o non disponibile per questa lingua.</string>
     <string name="voice_app_settings">Impostazioni app Android</string>
     <string name="voice_permission_denied">Permesso microfono non concesso. Puoi consentirlo nelle impostazioni app Android.</string>
-    <string name="voice_setup">Configura voce</string>
+    <string name="voice_setup">Dettatura</string>
     <string name="voice_starting">Avvio riconoscimento sul dispositivo…</string>
     <string name="voice_listening">Ascolto sul dispositivo…</string>
     <string name="voice_finishing">Completamento riconoscimento…</string>
@@ -45,8 +45,8 @@
     <string name="voice_pause">Pausa</string>
     <string name="voice_resume">Riprendi</string>
     <string name="voice_undo">Annulla revisione</string>
-    <string name="voice_models">Modelli / Impostazioni</string>
-    <string name="voice_auto">Revisione automatica</string>
+    <string name="voice_models">Impostazioni vocali</string>
+    <string name="voice_auto">Revisione LLM</string>
     <string name="voice_live_hint">Digita un tasto per uscire dalla dettatura. Tocca o tieni premuta una icona per stato o azione.</string>
     <string name="voice_paused">In pausa — testo già inserito.</string>
     <string name="voice_continuing">Dettatura in corso…</string>
@@ -54,7 +54,7 @@
     <string name="voice_cleaned">Revisione applicata. Annulla ripristina le parole dettate e disattiva la revisione automatica.</string>
     <string name="voice_already_clean">Non sono necessarie modifiche.</string>
     <string name="voice_cleanup_rejected">Revisione poco affidabile. Parole dettate mantenute.</string>
-    <string name="voice_model_needed">Scarica un modello in Modelli / Impostazioni. La dettatura funziona anche senza modello.</string>
+    <string name="voice_model_needed">Scarica un modello in Impostazioni vocali → Revisione LLM. Il riconoscimento funziona anche senza.</string>
     <string name="voice_permission_needed">Apri Modelli / Impostazioni per consentire il microfono, poi torna alla dettatura.</string>
     <string name="voice_setup_explanation">Riconoscimento e correzione avvengono sul dispositivo. Internet serve solo per scaricare i modelli. Audio e testo non vengono caricati automaticamente. La diagnostica facoltativa salva audio e testo localmente per esportarli esplicitamente. Controlla il testo prima di inviarlo.</string>
     <string name="voice_model_ready">Modello locale disponibile. Torna al campo di testo per iniziare a dettare.</string>
@@ -76,8 +76,8 @@
     <string name="voice_download_ready">Modello verificato e selezionato. Torna al campo di testo per dettare.</string>
     <string name="voice_download_cancelled">Download / importazione annullati.</string>
     <string name="voice_remove_failed">Impossibile rimuovere il modello. Riprova al termine della revisione.</string>
-    <string name="voice_auto_on">Revisione automatica attiva — tocca per disattivare</string>
-    <string name="voice_auto_off">Revisione automatica spenta — tocca per attivare</string>
+    <string name="voice_auto_on">Revisione LLM attiva — tocca per disattivare</string>
+    <string name="voice_auto_off">Revisione LLM disattivata — tocca per attivare</string>
     <string name="voice_compatibility">Il servizio vocale non ha accettato audio continuo. Modalità compatibile attiva; le pause possono ancora causare interruzioni.</string>
     <string name="voice_shortcuts_hint">Configura il microfono nelle impostazioni della barra suggerimenti o del menu ?123. Accordi e gesti dal bordo offrono Dettatura vocale accanto a Incolla e Copia. Inserisci :voice_typing tra le alternative di Invio, lettere o punteggiatura. Anche virgola e punto offrono Dettatura vocale nelle impostazioni di dimensioni e disposizione.</string>
     <string name="voice_continuous_audio">Audio continuo durante le pause (Android 13+)</string>
@@ -85,7 +85,7 @@
     <string name="voice_settings_summary">Scorciatoie microfono, dettatura continua e modelli locali</string>
     <string name="voice_streaming_mode">Audio continuo</string>
     <string name="voice_legacy_mode">Modalità compatibile — possibili interruzioni tra le frasi</string>
-    <string name="voice_instructions">Istruzioni di revisione</string>
+    <string name="voice_instructions">Istruzioni di revisione LLM</string>
     <string name="voice_instructions_hint">Scegli un modello di istruzioni o modifica il testo, poi tocca Salva. La trascrizione viene aggiunta automaticamente. Massimo %1$d caratteri. I controlli possono mantenere il testo originale se le modifiche sono eccessive.</string>
     <string name="voice_preset_light">Leggera</string>
     <string name="voice_preset_clean">Pulita</string>
@@ -113,7 +113,7 @@
     <string name="voice_ai_working">Correzione testo precedente…</string>
     <string name="voice_ai_waiting">Correzione in attesa</string>
     <string name="voice_cleanup_ready">Correzione pronta</string>
-    <string name="voice_cleanup_off">Correzione IA disattivata</string>
+    <string name="voice_cleanup_off">Revisione LLM disattivata</string>
     <string name="voice_no_changes">Nessuna modifica dal modello</string>
     <string name="voice_short_timeout">Tempo scaduto · Dettagli</string>
     <string name="voice_short_limit">Limite raggiunto · Dettagli</string>

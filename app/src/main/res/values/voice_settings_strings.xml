@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_settings_session_hint">Settings apply to the next dictation session. Wait for Listening before speaking.</string>
+    <string name="voice_settings_permission">Allow microphone access to use voice typing.</string>
+    <string name="voice_settings_moonshine_hint">English speech recognition. Runs offline after downloading the model.</string>
+    <string name="voice_settings_google_hint">Uses the on-device speech service and languages installed through Android.</string>
+    <string name="voice_settings_formatting">Formatting</string>
+    <string name="voice_settings_extra_formatting">Additional formatting</string>
+    <string name="voice_settings_original_hint">Keeps Moonshine’s own text, including its punctuation and capitals. Capitalization fixes, the punctuation pass and LLM cleanup are off.</string>
+    <string name="voice_settings_extra_hint">Choose which extra passes to apply to Moonshine’s text below.</string>
+    <string name="voice_settings_punctuation">Punctuation</string>
+    <string name="voice_settings_keep_punctuation">Keep recognizer punctuation</string>
+    <string name="voice_settings_google_punctuation">Ask Google to format speech</string>
+    <string name="voice_settings_small_punctuation">Small punctuation model · English</string>
+    <string name="voice_settings_keep_punctuation_hint">Keeps any punctuation supplied by speech recognition, without an extra punctuation pass.</string>
+    <string name="voice_settings_google_punctuation_hint">Asks the Google speech service for punctuation and capitals. Some providers ignore this request. No extra model needed.</string>
+    <string name="voice_settings_small_punctuation_hint">The bundled 7 MB model revisits English punctuation as you speak. It can revise sentence endings across pauses.</string>
+    <string name="voice_settings_capitalization">Fix mid-sentence capitals · English</string>
+    <string name="voice_settings_capitalization_hint">Quickly adjusts capitalization and comma spacing. Add names to Protected capitals to keep their casing.</string>
+    <string name="voice_settings_cleanup">LLM cleanup</string>
+    <string name="voice_settings_cleanup_off">Off · Optional slower text correction and restructuring.</string>
+    <string name="voice_settings_cleanup_on">On · Uses the selected cleanup model after recognition.</string>
+    <string name="voice_settings_cleanup_needs_model">Enabled, but a cleanup model is needed. Tap to download one.</string>
+    <string name="voice_settings_manage_download">Manage cleanup-model download</string>
+    <string name="voice_settings_advanced">Advanced and shortcuts</string>
+    <string name="voice_settings_cleanup_engine">For %1$s</string>
+    <string name="voice_settings_cleanup_hint">An optional second pass that rewrites recognized text for corrections and structure. It sees text, not audio, and takes longer than punctuation alone.</string>
+    <string name="voice_settings_cleanup_enable">Automatic LLM cleanup</string>
+    <string name="voice_settings_cleanup_blocked">To use LLM cleanup with Moonshine, enable Additional formatting in Voice settings first.</string>
+    <string name="voice_settings_cleanup_model">Cleanup model</string>
+    <string name="voice_settings_cleanup_model_hint">The model and instructions are shared by both speech engines. Cleanup is enabled separately for each engine. Downloading a model leaves that switch unchanged.</string>
+    <string name="voice_settings_active_model">Selected: %1$s</string>
+    <string name="voice_settings_imported_model">Imported model</string>
+    <string name="voice_settings_cleanup_unavailable">LLM cleanup is unavailable with the current settings.</string>
+    <string name="voice_settings_moonshine_background">Moonshine model download: %1$s</string>
+</resources>
