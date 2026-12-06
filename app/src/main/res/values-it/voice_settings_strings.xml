@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_settings_session_hint">Le impostazioni si applicano alla prossima dettatura. Attendi lo stato di ascolto prima di parlare.</string>
+    <string name="voice_settings_permission">Consenti l’accesso al microfono per usare la dettatura.</string>
+    <string name="voice_settings_moonshine_hint">Riconoscimento vocale inglese. Funziona offline dopo il download del modello.</string>
+    <string name="voice_settings_google_hint">Usa il servizio vocale sul dispositivo e le lingue installate tramite Android.</string>
+    <string name="voice_settings_formatting">Formattazione</string>
+    <string name="voice_settings_extra_formatting">Formattazione aggiuntiva</string>
+    <string name="voice_settings_original_hint">Mantiene il testo di Moonshine, inclusi punteggiatura e maiuscole. Correzione delle maiuscole, elaborazione della punteggiatura e revisione LLM sono disattivate.</string>
+    <string name="voice_settings_extra_hint">Scegli qui sotto le elaborazioni aggiuntive per il testo di Moonshine.</string>
+    <string name="voice_settings_punctuation">Punteggiatura</string>
+    <string name="voice_settings_keep_punctuation">Mantieni la punteggiatura del riconoscitore</string>
+    <string name="voice_settings_google_punctuation">Chiedi a Google di formattare il parlato</string>
+    <string name="voice_settings_small_punctuation">Modello piccolo di punteggiatura · Inglese</string>
+    <string name="voice_settings_keep_punctuation_hint">Mantiene la punteggiatura fornita dal riconoscimento vocale senza un’elaborazione aggiuntiva.</string>
+    <string name="voice_settings_google_punctuation_hint">Chiede al servizio vocale Google punteggiatura e maiuscole. Alcuni servizi ignorano la richiesta. Non serve un modello aggiuntivo.</string>
+    <string name="voice_settings_small_punctuation_hint">Il modello inglese da 7 MB incluso rivede la punteggiatura mentre parli. Può modificare le terminazioni delle frasi tra le pause.</string>
+    <string name="voice_settings_capitalization">Correggi le maiuscole interne · Inglese</string>
+    <string name="voice_settings_capitalization_hint">Corregge rapidamente maiuscole e spazi dopo le virgole. Aggiungi i nomi a Maiuscole protette per conservarne la grafia.</string>
+    <string name="voice_settings_cleanup">Revisione LLM</string>
+    <string name="voice_settings_cleanup_off">Disattivata · Correzione e ristrutturazione del testo facoltative, più lente.</string>
+    <string name="voice_settings_cleanup_on">Attiva · Usa il modello selezionato dopo il riconoscimento.</string>
+    <string name="voice_settings_cleanup_needs_model">Abilitata, ma serve un modello di revisione. Tocca per scaricarlo.</string>
+    <string name="voice_settings_manage_download">Gestisci il download del modello di revisione</string>
+    <string name="voice_settings_advanced">Avanzate e scorciatoie</string>
+    <string name="voice_settings_cleanup_engine">Per %1$s</string>
+    <string name="voice_settings_cleanup_hint">Un’elaborazione aggiuntiva facoltativa che corregge e ristruttura il testo riconosciuto. Riceve il testo, non l’audio, ed è più lenta della sola punteggiatura.</string>
+    <string name="voice_settings_cleanup_enable">Revisione LLM automatica</string>
+    <string name="voice_settings_cleanup_blocked">Per usare la revisione LLM con Moonshine, abilita prima Formattazione aggiuntiva nelle impostazioni vocali.</string>
+    <string name="voice_settings_cleanup_model">Modello di revisione</string>
+    <string name="voice_settings_cleanup_model_hint">Il modello e le istruzioni sono condivisi dai due motori vocali. La revisione si abilita separatamente per ogni motore. Il download di un modello non modifica questo interruttore.</string>
+    <string name="voice_settings_active_model">Selezionato: %1$s</string>
+    <string name="voice_settings_imported_model">Modello importato</string>
+    <string name="voice_settings_cleanup_unavailable">La revisione LLM non è disponibile con le impostazioni attuali.</string>
+    <string name="voice_settings_moonshine_background">Download del modello Moonshine: %1$s</string>
+</resources>
