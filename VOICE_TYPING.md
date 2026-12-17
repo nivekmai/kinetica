@@ -1245,12 +1245,21 @@ Manual UI checks:
    disclosure stays expanded. Microphone grant controls disappear after granting.
 
 
-## Hex Android recognition (v33)
+## Hex Android recognition (v34)
 
 Select **Hex · Whisper small** in Voice settings and download its 190 MB model.
 Wait for Listening, speak, then tap pause to transcribe. Capture preserves internal
-pauses and stops at 60 seconds; resume records a new clip. This is batch recognition,
-so there is no live partial transcript. Typing or leaving the field cancels the job.
+pauses and stops at 60 seconds. Resume records a new clip. By default text appears
+on pause. Typing or leaving the field cancels the job.
+
+Enable **Live transcription (experimental)** for drafts in the editor. Every two
+seconds of audio, capture offers a preview if the decoder is idle. Actual updates
+depend on device speed. After a quiet tail, the next preview starts a fresh window
+and retains the preceding text. Continuous speech grows the window until pause
+or the recording limit, so previews can slow down. Pause cancels any pending
+preview and transcribes the full clip with the same loaded model. The result
+replaces the draft and can revise any words in the clip. No extra download is needed.
+
 Audio and inference stay on device. Extra formatting is off by default; its switches
 are independent of Google and Moonshine. This integrates Hex’s Android default
 Whisper backend, not its desktop Parakeet backend or its text-rewriting pipeline.
@@ -1269,6 +1278,8 @@ The plain build retains a disabled Hex choice and does not require its native li
 
 Manual device checks (not covered by JVM tests):
 - Download, select Hex, disable networking, dictate and pause: a single final transcript appears.
+- Enable live transcription and speak several sentences. Expect draft updates while
+  listening. Tap pause during an update and check for one final copy with the last words.
 - Speak across a several-second pause: capture continues; both portions appear after pause.
 - Record silence: no invented text. Reach 60 seconds: recording stops and transcribes.
 - Pause then resume during decoding: the completed clip inserts once before recording resumes.

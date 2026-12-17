@@ -3,6 +3,7 @@ package com.kinetica.keyboard.voice
 /** Same pinned multilingual Whisper small Q5_1 weights as Hex Android's default. */
 object HexModel {
     const val ENGINE = "hex_whisper_small"
+    const val LIVE_PREF = "hex_live_preview"
     const val RAW_PREF = "hex_model_output_only"
     const val REVISION = "5359861c739e955e79d9a303bcbc70fb988958b1"
     const val BASE_URL = "https://huggingface.co/ggerganov/whisper.cpp/resolve/$REVISION/"
