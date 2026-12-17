@@ -75,6 +75,43 @@ class InputContainerView(
         maxKeyboardPx = maxOf(min, max)
     }
 
+    // The suggestion strip disappears on press. Its parent survives the swap and owns the lift.
+    internal var beginBarHold: ((Int) -> (() -> Unit)?)? = null
+    private val voiceHold = VoiceHold()
+    private var repeatMic: View? = null
+    private var beginRepeat: (() -> (() -> Unit))? = null
+    private val micBounds = Rect()
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            voiceHold.cancel()
+            val mic = repeatMic
+            if (mic != null) {
+                mic.getDrawingRect(micBounds)
+                offsetDescendantRectToMyCoords(mic, micBounds)
+            }
+            val release = when {
+                suggestionBar.isShown && event.y >= suggestionBar.top && event.y < suggestionBar.bottom &&
+                    event.x >= suggestionBar.left && event.x < suggestionBar.right ->
+                    suggestionBar.actionIndexAt(event.x - suggestionBar.left)?.let { beginBarHold?.invoke(it) }
+                mic != null && mic.isShown && micBounds.contains(event.x.toInt(), event.y.toInt()) -> beginRepeat?.invoke()
+                else -> null
+            }
+            if (release != null) voiceHold.begin(event.getPointerId(0), release)
+        }
+        if (!voiceHold.active) return super.dispatchTouchEvent(event)
+        when (event.actionMasked) {
+            MotionEvent.ACTION_POINTER_UP -> voiceHold.lift(event.getPointerId(event.actionIndex))
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> voiceHold.cancel()
+        }
+        return true
+    }
+
+    override fun onDetachedFromWindow() {
+        voiceHold.cancel()
+        super.onDetachedFromWindow()
+    }
+
     private val handle = HandleView(context)
     // Empty space below the keys, not chrome. Painted the keyboard's background in applyTheme:
     // left plain it would show the window's own colour, a band unlike the keys above it.
@@ -244,7 +281,9 @@ class InputContainerView(
     }
 
     /** Voice controls replace only the suggestion strip, leaving every key visible. */
-    fun showVoiceBar(bar: View) {
+    fun showVoiceBar(bar: View, mic: View? = null, repeat: (() -> (() -> Unit))? = null) {
+        repeatMic = mic
+        beginRepeat = repeat
         if (bar.parent == null) addView(bar, indexOfChild(suggestionBar),
             LayoutParams(LayoutParams.MATCH_PARENT, maxOf(suggestionBar.layoutParams.height,
                 (48 * resources.displayMetrics.density).toInt())))
@@ -252,6 +291,8 @@ class InputContainerView(
     }
 
     fun hideVoiceBar(bar: View) {
+        repeatMic = null
+        beginRepeat = null
         removeView(bar)
         restoreBarSlot()
     }

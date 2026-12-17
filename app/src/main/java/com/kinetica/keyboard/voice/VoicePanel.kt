@@ -10,7 +10,7 @@ import com.kinetica.keyboard.R
 import com.kinetica.keyboard.ui.KeyboardTheme
 
 /** Independent recording/cleanup labels. Details are persistent and directly clickable. */
-class VoicePanel(context: Context) : LinearLayout(context) {
+class VoicePanel(context: Context, private val pushToTalk: Boolean = false) : LinearLayout(context) {
     val record = icon(R.drawable.ic_voice_pause, R.string.voice_pause)
     val auto = icon(R.drawable.ic_voice_cleanup, R.string.voice_auto)
     val undo = icon(R.drawable.ic_voice_undo, R.string.voice_undo)
@@ -48,8 +48,9 @@ class VoicePanel(context: Context) : LinearLayout(context) {
         orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         statusCell.addView(micLabel); statusCell.addView(cleanupLabel)
         statusCell.addView(progress, LayoutParams(-1, (3 * resources.displayMetrics.density).toInt()))
+        if (pushToTalk) addView(record, LayoutParams(0, -1, 1f))
         addView(statusCell, LayoutParams(0, -1, 3f))
-        listOf(record, auto, undo, setup).forEach { addView(it, LayoutParams(0, -1, 1f)) }
+        listOf(record, auto, undo, setup).filter { it.parent == null }.forEach { addView(it, LayoutParams(0, -1, 1f)) }
         statusCell.setOnClickListener { showDetails() }
         statusCell.isFocusable = true
         auto.setOnClickListener { setAutomatic(!automatic) }
@@ -72,8 +73,9 @@ class VoicePanel(context: Context) : LinearLayout(context) {
     fun setDiagnostic(message: String, active: Boolean) { diagnostic = message; diagnosticActive = active; refresh() }
     fun setRecording(armed: Boolean) {
         recording = armed
-        record.setImageResource(if (armed) R.drawable.ic_voice_pause else R.drawable.ic_voice_play)
-        record.contentDescription = context.getString(if (armed) R.string.voice_pause else R.string.voice_resume)
+        record.setImageResource(if (pushToTalk) R.drawable.ic_action_voice_typing else if (armed) R.drawable.ic_voice_pause else R.drawable.ic_voice_play)
+        if (pushToTalk) record.isPressed = armed
+        record.contentDescription = context.getString(if (pushToTalk) R.string.voice_hold else if (armed) R.string.voice_pause else R.string.voice_resume)
         record.tooltipText = record.contentDescription
         refresh()
     }
