@@ -16,11 +16,12 @@ import com.kinetica.keyboard.engine.KineticaConstants as K
 
 /** Hex Android's native default decoder: capture a bounded clip, then decode after an explicit pause. */
 class HexBackend(context: Context, private val language: String, private val diagnostic: VoiceDiagnostics?,
-    private val source: Int, private val onReady: () -> Unit, private val onDecoding: (Boolean) -> Unit,
+    private val source: Int, private val onReady: () -> Unit, private val onPreview: ((String) -> Unit)?, private val onDecoding: (Boolean) -> Unit,
     private val onResult: (String) -> Unit, private val onError: (Int, String) -> Unit) : AutoCloseable {
     companion object {
         const val available = true
         private val worker = Executors.newSingleThreadExecutor()
+        private val previews = Executors.newSingleThreadExecutor()
         private val jobs = AtomicLong()
     }
     private val app = context.applicationContext
@@ -64,10 +65,32 @@ class HexBackend(context: Context, private val language: String, private val dia
             diagnostic?.event("hex_loaded", "duration_ms" to (System.nanoTime() - loadStart) / 1000000)
             if (closed || finishing) { post { onResult("") }; return }
             pcm = ShortArray(K.VOICE_SAMPLE_RATE * K.HEX_RECORD_SECONDS)
-            val count = capture(pcm)
+            val preview = onPreview?.let { callback ->
+                HexPreview(previews, { speech ->
+                    if (closed || finishing) null else {
+                        val began = System.nanoTime()
+                        val result = Whisper.decode(handle, true, speech, speech.size, threads,
+                            HexAudio.language(language), false, null, -job)
+                        diagnostic?.event("hex_preview_decode", "samples" to speech.size,
+                            "duration_ms" to (System.nanoTime() - began) / 1000000)
+                        result?.toString(Charsets.UTF_8)
+                    }
+                }, { text -> post { if (!finishing) callback(text) } })
+            }
+            val count = try {
+                capture(pcm, preview).also { n ->
+                    val atLimit = n == K.VOICE_SAMPLE_RATE * K.HEX_RECORD_SECONDS
+                    post { onDecoding(atLimit) }
+                }
+            } finally {
+                finishing = true
+                if (preview != null) {
+                    Whisper.abort(-job)
+                    preview.drain()
+                }
+            }
             if (closed) return
             val limited = count == pcm.size
-            post { onDecoding(limited) }
             val span = HexAudio.span(pcm, count)
             if (span == null) { post { onResult("") }; return }
             trimmed = pcm.copyOfRange(span.first, span.last + 1)
@@ -91,7 +114,7 @@ class HexBackend(context: Context, private val language: String, private val dia
         }
     }
     @SuppressLint("MissingPermission") // VoiceSession checks the runtime grant.
-    private fun capture(pcm: ShortArray): Int {
+    private fun capture(pcm: ShortArray, preview: HexPreview?): Int {
         val audio = synchronized(captureLock) {
             if (closed || finishing) return 0
             val minimum = AudioRecord.getMinBufferSize(K.VOICE_SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -119,6 +142,7 @@ class HexBackend(context: Context, private val language: String, private val dia
                     diagnostic.audio(source, ++chunk, bytes, bytes.size, android.os.SystemClock.elapsedRealtimeNanos())
                 }
                 count += n
+                if (count < pcm.size) preview?.offer(pcm, count)
             }
         } finally {
             synchronized(captureLock) { runCatching { audio.stop() }; audio.release(); recorder = null }

@@ -294,13 +294,20 @@ class VoiceSession(
             fail(R.string.voice_permission_needed); return
         }
         stopping = false
-        panel.setHexMode()
+        val live = prefs.getBoolean(HexModel.LIVE_PREF, false)
+        panel.setHexMode(live)
         setStatus(R.string.voice_starting)
-        setCleanupDetail(R.string.voice_hex_hint)
+        setCleanupDetail(if (live) R.string.voice_hex_live_hint else R.string.voice_hex_hint)
         diagnostic?.event("recognizer_start", "engine" to HexModel.ENGINE, "language" to language)
         lateinit var active: HexBackend
         active = HexBackend(context, language, diagnostic, ++audioId,
             onReady = { if (!closed && hex === active && armed) setStatus(R.string.voice_listening) },
+            onPreview = if (!live) null else { text ->
+                if (!closed && hex === active && armed && !stopping && draft.partial != text) {
+                    draft.partial(text)
+                    render("hex_preview")
+                }
+            },
             onDecoding = { limited ->
                 if (!closed && hex === active) {
                     if (limited) { armed = false; buttons(); setCleanupDetail(R.string.voice_hex_limit) }
@@ -311,6 +318,7 @@ class VoiceSession(
                 if (!closed && hex === active) {
                     hex = null
                     active.close()
+                    draft.partial("") // An empty final must also retire any speculative text.
                     if (text.isNotBlank()) draft.finish(text)
                     if (render("hex_final")) {
                         if (text.isNotBlank()) finalized()
@@ -322,7 +330,11 @@ class VoiceSession(
                 }
             },
             onError = { message, explanation ->
-                if (!closed && hex === active) { setCleanupDetail(message, explanation); fail(message) }
+                if (!closed && hex === active) {
+                    draft.finish() // Preserve any visible preview if the final decode failed.
+                    setCleanupDetail(message, explanation)
+                    fail(message)
+                }
             })
         hex = active
         active.start()

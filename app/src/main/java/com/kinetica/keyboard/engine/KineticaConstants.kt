@@ -121,6 +121,7 @@ object KineticaConstants {
     // Wake promptly for graceful pause/cancellation even when the microphone is silent.
     const val MOONSHINE_QUEUE_POLL_MS = 50L
     // Match Hex Android's bounded recording and quiet-edge detection; keep all internal pauses.
+    const val HEX_PREVIEW_MS = 2000 // Leave enough speech for Whisper before refreshing the draft.
     const val HEX_RECORD_SECONDS = 60
     const val HEX_FRAME_SAMPLES = 640 // 40 ms at 16 kHz.
     const val HEX_VOICE_RMS = 0.004 // Approximately -48 dBFS, matching Hex.

@@ -76,6 +76,10 @@ class VoiceSetupActivity : Activity() {
         hexStatus = null; hexDownload = null; hexCancel = null; hexWifi = null
         if (options.hex) {
             ui.label(root, R.string.voice_hex_hint)
+            ui.toggle(root, R.string.voice_hex_live, prefs.getBoolean(HexModel.LIVE_PREF, false)) {
+                prefs.edit().putBoolean(HexModel.LIVE_PREF, it).apply()
+            }
+            ui.label(root, R.string.voice_hex_live_hint)
             hexStatus = ui.label(root)
             hexWifi = ui.toggle(root, R.string.voice_wifi_only, prefs.getBoolean(VoiceOptions.WIFI, true)) {
                 prefs.edit().putBoolean(VoiceOptions.WIFI, it).apply()
