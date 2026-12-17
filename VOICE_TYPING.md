@@ -1288,3 +1288,24 @@ Manual device checks (not covered by JVM tests):
 - Arm diagnostics explicitly: exported audio and recognition events reflect the Hex clip.
 
 Phone latency and accuracy still require testing on the Pixel 9 Pro Fold.
+
+## Toolbar push-to-talk (v35)
+
+Hold the voice typing shortcut in the suggestion toolbar. Wait for Listening,
+speak, then lift to pause and finalize. The mic at the left of the voice panel
+works the same way for follow-up phrases. A short tap can end before the
+microphone is ready. Other entry points such as :voice_typing on an edge
+swipe retain the play/pause toggle. Hex still has its 60-second limit.
+
+Manual checks on Android
+
+- With Hex live previews on, hold the toolbar mic through the panel change.
+  Speak and slide onto a key before lifting. Expect a single final transcript,
+  a paused mic and no typed key. Repeat with previews off.
+- Hold the panel mic again after the first transcript finishes. The second
+  phrase should append once. Type to return to normal suggestions.
+- Repeat with Google and Moonshine. Lift during startup and check the mic
+  does not start recording later. Hide the keyboard mid-hold and check that
+  the microphone closes.
+- Check a neighboring toolbar action and the edge swipe voice shortcut.
+  The former still triggers on lift and the latter opens hands-free dictation.

@@ -26,7 +26,7 @@ class ForkV3IntegrationTest {
 
     @Test fun forkPanelsEndEmojiSearchBeforeShowingTheirOwnUi() {
         for (name in listOf("openVoiceTyping", "openNavigation", "openGifs")) {
-            val b = body("fun $name()")
+            val b = body("fun $name(")
             assertTrue("$name leaves emoji search consuming keyboard input", b.contains("emojiSearch.close("))
             assertTrue(b.indexOf("emojiSearch.close(") < b.indexOf("views.closeEmojiPicker()"))
         }
@@ -38,7 +38,7 @@ class ForkV3IntegrationTest {
 
     @Test fun clipboardAndForkPanelsAreMutuallyExclusive() {
         for (name in listOf("openVoiceTyping", "openNavigation", "openGifs")) {
-            assertTrue(body("fun $name()").contains("clips.close("))
+            assertTrue(body("fun $name(").contains("clips.close("))
         }
         val clips = body("fun open(src: String)", "ClipKeeper.kt")
         for (close in listOf("closeGifs", "closeNavigation", "closeVoiceTyping")) {

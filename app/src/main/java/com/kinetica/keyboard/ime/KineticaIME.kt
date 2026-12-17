@@ -443,6 +443,12 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
             handleHeightPx = views.dpToPx(config.dragHandleDp.toFloat()),
             bottomGapPx = views.dpToPx(config.bottomPadDp.toFloat()),
         )
+        container.beginBarHold = { index ->
+            if (commands.barActions.getOrNull(index) == EditorAction.VOICE_TYPING) {
+                openVoiceTyping(pushToTalk = true)
+                voiceSession?.let { it::pause } ?: {}
+            } else null
+        }
         containerView = container
         views.applyViewConfig()
         autofill?.reattach()
@@ -476,7 +482,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
         super.onWindowHidden()
     }
 
-    internal fun openVoiceTyping() {
+    internal fun openVoiceTyping(pushToTalk: Boolean = false) {
         clips.close("openVoiceTyping")
         emojiSearch.close("openVoiceTyping")
         closeGifs()
@@ -503,7 +509,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
         val anchor = connection.getTextBeforeCursor(32, 0)?.toString() ?: return
         val separator = if (selected.isEmpty() && anchor.lastOrNull()?.isLetterOrDigit() == true) " " else ""
         var rendered = ""
-        val panel = com.kinetica.keyboard.voice.VoicePanel(this)
+        val panel = com.kinetica.keyboard.voice.VoicePanel(this, pushToTalk)
         panel.applyTheme(KeyboardTheme.resolve(this, config.themeMode, config.themeColor, config.themeBrightness))
         val language = when (config.language) {
             "en" -> if (config.britishSpelling) "en-GB" else "en-US"
@@ -563,8 +569,14 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
             },
             close = { closeVoiceTyping() },
         )
-        container.showVoiceBar(panel)
-        voiceSession?.start()
+        val session = voiceSession ?: return
+        if (pushToTalk) {
+            container.showVoiceBar(panel, panel.record) {
+                session.start()
+                session::pause
+            }
+        } else container.showVoiceBar(panel)
+        session.start()
     }
 
     internal fun closeVoiceTyping() {

@@ -1145,6 +1145,9 @@ class SuggestionBarView @JvmOverloads constructor(
         return col * RECENT_ROWS + row
     }
 
+    internal fun actionIndexAt(x: Float): Int? =
+        zoneAt(x).takeIf { it <= ZONE_ACTION_BASE }?.let { ZONE_ACTION_BASE - it }
+
     private fun zoneAt(xRaw: Float): Int {
         val vis = visible()
         if (width <= 0) return -1

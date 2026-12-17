@@ -109,12 +109,7 @@ class VoiceSession(
         handler.post(tick)
         panel.record.setOnClickListener {
             diagnostic?.event("record_toggle", "was_armed" to armed)
-            if (armed) {
-                armed = false
-                handler.removeCallbacks(restart)
-                stopUtterance()
-                buttons()
-            } else start()
+            if (armed) pause() else start()
         }
         panel.undo.setOnClickListener {
             panel.setAutomatic(false) // Do not immediately repeat the edit being undone.
@@ -132,6 +127,14 @@ class VoiceSession(
             context.startActivity(Intent(context, VoiceSetupActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
+        buttons()
+    }
+
+    fun pause() {
+        if (closed || !armed) return
+        armed = false
+        handler.removeCallbacks(restart)
+        stopUtterance()
         buttons()
     }
 
@@ -166,7 +169,7 @@ class VoiceSession(
             active.setRecognitionListener(object : RecognitionListener {
                 private fun current() = !closed && recognizer === active
                 override fun onReadyForSpeech(params: Bundle?) {
-                    if (current()) {
+                    if (current() && armed && !stopping) {
                         diagnostic?.event("asr_ready")
                         handler.removeCallbacks(readyTimeout)
                         setStatus(R.string.voice_listening)
