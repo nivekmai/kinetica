@@ -36,7 +36,7 @@ class VoiceCleanupSettingsActivity : Activity() {
         val options = VoicePreferences.read(prefs, engine)
         ui.heading(root, R.string.voice_settings_cleanup)
         ui.label(root).text = getString(R.string.voice_settings_cleanup_engine,
-            getString(if (options.moonshine) R.string.voice_engine_moonshine else R.string.voice_engine_google))
+            getString(if (options.hex) R.string.voice_engine_hex else if (options.moonshine) R.string.voice_engine_moonshine else R.string.voice_engine_google))
         ui.label(root, R.string.voice_settings_cleanup_hint)
         automatic = ui.toggle(root, R.string.voice_settings_cleanup_enable, options.automaticCleanup) {
             if (!refreshing) {
@@ -108,7 +108,7 @@ class VoiceCleanupSettingsActivity : Activity() {
         importButton.isEnabled = LocalCleanup.available && !busy
         ui.visible(removeButton, active.isFile); removeButton.isEnabled = !busy
         ui.visible(cancelButton, busy)
-        wifi.isEnabled = !busy && !MoonshineModelStore.busy(this)
+        wifi.isEnabled = !busy && !MoonshineModelStore.busy(this) && !HexModelStore.busy(this)
     }
     override fun onResume() { super.onResume(); handler.post(poll) }
     override fun onPause() { handler.removeCallbacks(poll); super.onPause() }

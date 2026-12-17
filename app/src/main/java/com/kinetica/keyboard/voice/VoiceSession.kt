@@ -37,6 +37,7 @@ class VoiceSession(
     private val draft = VoiceDraft(precedingText, options.fastFormatting, language, protectedWords, smallPunctuation)
     private var recognizer: SpeechRecognizer? = null
     private var moonshine: MoonshineBackend? = null
+    private var hex: HexBackend? = null
     private var audioSource: VoiceAudioSource? = null
     private var streamingUnavailable = false
     private var recognitionRun: VoiceRecognitionRun? = null
@@ -82,8 +83,8 @@ class VoiceSession(
             "android_formatting_requested" to androidFormatting,
             "small_punctuation" to smallPunctuation, "punctuation_mode" to punctuationMode,
             "android_formatting_strategy" to if (androidFormatting) "latency" else "off")
-        diagnostic?.event("recognition_engine", "engine" to if (useMoonshine) MoonshineModel.MEDIUM else MoonshineModel.GOOGLE,
-            "model_revision" to if (useMoonshine) MoonshineModel.REVISION else "android", "model_output_only" to modelOutputOnly)
+        diagnostic?.event("recognition_engine", "engine" to options.engine,
+            "model_revision" to if (options.hex) HexModel.REVISION else if (useMoonshine) MoonshineModel.REVISION else "android", "model_output_only" to modelOutputOnly)
         panel.auto.isEnabled = options.cleanupAvailable
         panel.setAutomatic(options.automaticCleanup, notify = false)
         if (modelOutputOnly) panel.setPunctuation(R.string.voice_moonshine_raw_status)
@@ -143,7 +144,8 @@ class VoiceSession(
     }
 
     private fun listen() {
-        if (closed || !armed || recognizer != null || moonshine != null) return
+        if (closed || !armed || recognizer != null || moonshine != null || hex != null) return
+        if (options.hex) { listenHex(); return }
         if (useMoonshine) { listenMoonshine(); return }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) { fail(R.string.voice_unsupported); return }
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -285,6 +287,47 @@ class VoiceSession(
         }
     }
 
+    private fun listenHex() {
+        if (!HexBackend.available) { fail(R.string.voice_hex_not_built); return }
+        if (!HexModelStore.ready(context)) { fail(R.string.voice_hex_needed); return }
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            fail(R.string.voice_permission_needed); return
+        }
+        stopping = false
+        panel.setHexMode()
+        setStatus(R.string.voice_starting)
+        setCleanupDetail(R.string.voice_hex_hint)
+        diagnostic?.event("recognizer_start", "engine" to HexModel.ENGINE, "language" to language)
+        lateinit var active: HexBackend
+        active = HexBackend(context, language, diagnostic, ++audioId,
+            onReady = { if (!closed && hex === active && armed) setStatus(R.string.voice_listening) },
+            onDecoding = { limited ->
+                if (!closed && hex === active) {
+                    if (limited) { armed = false; buttons(); setCleanupDetail(R.string.voice_hex_limit) }
+                    setStatus(R.string.voice_hex_transcribing)
+                }
+            },
+            onResult = { text ->
+                if (!closed && hex === active) {
+                    hex = null
+                    active.close()
+                    if (text.isNotBlank()) draft.finish(text)
+                    if (render("hex_final")) {
+                        if (text.isNotBlank()) finalized()
+                        else setCleanupDetail(R.string.voice_hex_no_speech)
+                        setStatus(if (armed) R.string.voice_continuing else R.string.voice_paused)
+                        buttons()
+                        if (armed) handler.post(restart)
+                    }
+                }
+            },
+            onError = { message, explanation ->
+                if (!closed && hex === active) { setCleanupDetail(message, explanation); fail(message) }
+            })
+        hex = active
+        active.start()
+    }
+
     private fun listenMoonshine() {
         if (!MoonshineBackend.available) { fail(R.string.voice_moonshine_not_built); return }
         if (!MoonshineModel.supports(language)) { fail(R.string.voice_moonshine_english); return }
@@ -356,6 +399,7 @@ class VoiceSession(
     }
 
     private fun stopUtterance() {
+        hex?.let { stopping = true; setStatus(R.string.voice_hex_transcribing); it.finish(); return }
         moonshine?.let {
             stopping = true
             setStatus(R.string.voice_finishing)
@@ -392,7 +436,7 @@ class VoiceSession(
 
     private fun render(source: String): Boolean {
         if (closed) return false
-        draft.punctuationComplete = !armed && recognizer == null && moonshine == null
+        draft.punctuationComplete = !armed && recognizer == null && moonshine == null && hex == null
         if (draft.text != draft.textWithoutFastFormatting) diagnostic?.event("fast_format",
             "source" to source, "before" to draft.textWithoutFastFormatting, "after" to draft.text)
         diagnostic?.event("draft_render", "source" to source, "text" to draft.text, "original" to draft.original,
@@ -542,6 +586,9 @@ class VoiceSession(
     }
 
     private fun releaseRecognizer() {
+        val oldHex = hex
+        hex = null
+        oldHex?.close()
         val oldMoonshine = moonshine
         moonshine = null
         oldMoonshine?.close()

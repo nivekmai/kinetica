@@ -120,6 +120,14 @@ object KineticaConstants {
     const val MOONSHINE_AUDIO_QUEUE_CHUNKS = 320
     // Wake promptly for graceful pause/cancellation even when the microphone is silent.
     const val MOONSHINE_QUEUE_POLL_MS = 50L
+    // Match Hex Android's bounded recording and quiet-edge detection; keep all internal pauses.
+    const val HEX_RECORD_SECONDS = 60
+    const val HEX_FRAME_SAMPLES = 640 // 40 ms at 16 kHz.
+    const val HEX_VOICE_RMS = 0.004 // Approximately -48 dBFS, matching Hex.
+    const val HEX_LEAD_MS = 300
+    const val HEX_TAIL_MS = 500
+    const val HEX_GAP_MS = 300
+    const val HEX_MIN_VOICE_MS = 120
     const val VOICE_SAMPLE_RATE = 16000
     // Read 32 ms at a time; keep 250 ms in the AudioRecord device buffer.
     const val VOICE_AUDIO_CHUNK_BYTES = 1024

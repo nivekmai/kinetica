@@ -70,4 +70,29 @@ class VoiceOptionsTest {
         assertTrue(read(values).cleanupAvailable)
         assertNotEquals(VoiceOptions.cleanupKey(MoonshineModel.GOOGLE), VoiceOptions.cleanupKey(MoonshineModel.MEDIUM))
     }
+    @Test fun hexDefaultsToItsOwnTranscriptionWithoutExtraPasses() {
+        val result = read(mapOf(MoonshineModel.ENGINE_PREF to HexModel.ENGINE))
+        assertTrue(result.hex)
+        assertTrue(result.modelOutputOnly)
+        assertFalse(result.automaticCleanup)
+        assertFalse(result.fastFormatting)
+        assertEquals(PunctuationText.OFF, result.punctuation)
+    }
+    @Test fun hexPreferencesAreIndependentAndAndroidFormattingIsUnavailable() {
+        val values = mapOf<String, Any>(MoonshineModel.ENGINE_PREF to HexModel.ENGINE,
+            HexModel.RAW_PREF to false, VoiceOptions.GOOGLE_CLEANUP to true,
+            VoiceOptions.MOONSHINE_FAST to true,
+            VoiceOptions.punctuationKey(HexModel.ENGINE) to PunctuationText.ANDROID)
+        val result = read(values)
+        assertFalse(result.automaticCleanup)
+        assertFalse(result.fastFormatting)
+        assertEquals(PunctuationText.OFF, result.punctuation)
+        val extra = read(values + mapOf(VoiceOptions.cleanupKey(HexModel.ENGINE) to true,
+            VoiceOptions.fastKey(HexModel.ENGINE) to true,
+            VoiceOptions.punctuationKey(HexModel.ENGINE) to PunctuationText.SMALL))
+        assertTrue(extra.automaticCleanup)
+        assertTrue(extra.fastFormatting)
+        assertEquals(PunctuationText.SMALL, extra.punctuation)
+        assertFalse(read(values + (HexModel.RAW_PREF to true)).cleanupAvailable)
+    }
 }

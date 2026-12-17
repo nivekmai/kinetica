@@ -1243,3 +1243,37 @@ Manual UI checks:
    downloads are running and apply to subsequent downloads of either kind.
 6. Expand Advanced, return from diagnostics/shortcuts and rotate the phone: the
    disclosure stays expanded. Microphone grant controls disappear after granting.
+
+
+## Hex Android recognition (v33)
+
+Select **Hex · Whisper small** in Voice settings and download its 190 MB model.
+Wait for Listening, speak, then tap pause to transcribe. Capture preserves internal
+pauses and stops at 60 seconds; resume records a new clip. This is batch recognition,
+so there is no live partial transcript. Typing or leaving the field cancels the job.
+Audio and inference stay on device. Extra formatting is off by default; its switches
+are independent of Google and Moonshine. This integrates Hex’s Android default
+Whisper backend, not its desktop Parakeet backend or its text-rewriting pipeline.
+
+Native source and patches: Hex commit `04faf10dccfb654d90d9fca7d1f9e8c84afe3155`.
+Whisper commit: `d1be6fde11ac6e0407606b4e42fe72d34add8037`.
+Model: multilingual `ggml-small-q5_1.bin`, Hugging Face ggerganov/whisper.cpp
+revision `5359861c739e955e79d9a303bcbc70fb988958b1`, 190085487 bytes,
+SHA256 `ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb`.
+Downloads are verified before installation and again before native loading.
+Hex and Whisper notices ship in Settings → Open-source licenses.
+
+Build preparation: `python3 tools/voice-smoke/prepare_hex.py`, then add
+`-PvoiceHex=true` to the existing Gradle build flags. This builds arm64 only.
+The plain build retains a disabled Hex choice and does not require its native library.
+
+Manual device checks (not covered by JVM tests):
+- Download, select Hex, disable networking, dictate and pause: a single final transcript appears.
+- Speak across a several-second pause: capture continues; both portions appear after pause.
+- Record silence: no invented text. Reach 60 seconds: recording stops and transcribes.
+- Pause then resume during decoding: the completed clip inserts once before recording resumes.
+- Type or change fields during recording/decoding: the old job cannot edit the new field.
+- Switch engines and back: each engine retains its own formatting choices.
+- Arm diagnostics explicitly: exported audio and recognition events reflect the Hex clip.
+
+Phone latency and accuracy still require testing on the Pixel 9 Pro Fold.

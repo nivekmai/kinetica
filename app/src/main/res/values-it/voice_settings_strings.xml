@@ -6,8 +6,8 @@
     <string name="voice_settings_google_hint">Usa il servizio vocale sul dispositivo e le lingue installate tramite Android.</string>
     <string name="voice_settings_formatting">Formattazione</string>
     <string name="voice_settings_extra_formatting">Formattazione aggiuntiva</string>
-    <string name="voice_settings_original_hint">Mantiene il testo di Moonshine, inclusi punteggiatura e maiuscole. Correzione delle maiuscole, elaborazione della punteggiatura e revisione LLM sono disattivate.</string>
-    <string name="voice_settings_extra_hint">Scegli qui sotto le elaborazioni aggiuntive per il testo di Moonshine.</string>
+    <string name="voice_settings_original_hint">Mantiene il testo riconosciuto, inclusi punteggiatura e maiuscole. Correzione delle maiuscole, elaborazione della punteggiatura e revisione LLM sono disattivate.</string>
+    <string name="voice_settings_extra_hint">Scegli qui sotto le elaborazioni aggiuntive per il testo riconosciuto.</string>
     <string name="voice_settings_punctuation">Punteggiatura</string>
     <string name="voice_settings_keep_punctuation">Mantieni la punteggiatura del riconoscitore</string>
     <string name="voice_settings_google_punctuation">Chiedi a Google di formattare il parlato</string>
@@ -26,9 +26,9 @@
     <string name="voice_settings_cleanup_engine">Per %1$s</string>
     <string name="voice_settings_cleanup_hint">Un’elaborazione aggiuntiva facoltativa che corregge e ristruttura il testo riconosciuto. Riceve il testo, non l’audio, ed è più lenta della sola punteggiatura.</string>
     <string name="voice_settings_cleanup_enable">Revisione LLM automatica</string>
-    <string name="voice_settings_cleanup_blocked">Per usare la revisione LLM con Moonshine, abilita prima Formattazione aggiuntiva nelle impostazioni vocali.</string>
+    <string name="voice_settings_cleanup_blocked">Per usare la revisione LLM con questo motore, abilita prima Formattazione aggiuntiva nelle impostazioni vocali.</string>
     <string name="voice_settings_cleanup_model">Modello di revisione</string>
-    <string name="voice_settings_cleanup_model_hint">Il modello e le istruzioni sono condivisi dai due motori vocali. La revisione si abilita separatamente per ogni motore. Il download di un modello non modifica questo interruttore.</string>
+    <string name="voice_settings_cleanup_model_hint">Il modello e le istruzioni sono condivisi da tutti i motori vocali. La revisione si abilita separatamente per ogni motore. Il download di un modello non modifica questo interruttore.</string>
     <string name="voice_settings_active_model">Selezionato: %1$s</string>
     <string name="voice_settings_imported_model">Modello importato</string>
     <string name="voice_settings_cleanup_unavailable">La revisione LLM non è disponibile con le impostazioni attuali.</string>
