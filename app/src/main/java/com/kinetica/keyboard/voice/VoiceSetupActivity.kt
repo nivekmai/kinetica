@@ -23,6 +23,12 @@ class VoiceSetupActivity : Activity() {
     private var moonshineDownload: Button? = null
     private var moonshineCancel: Button? = null
     private var moonshineWifi: Switch? = null
+    private var hexStatus: TextView? = null
+    private var hexDownload: Button? = null
+    private var hexCancel: Button? = null
+    private var hexWifi: Switch? = null
+    private lateinit var hexBackground: LinearLayout
+    private lateinit var hexBackgroundStatus: TextView
     private lateinit var cleanupSummary: TextView
     private lateinit var moonshineBackground: LinearLayout
     private lateinit var moonshineBackgroundStatus: TextView
@@ -59,12 +65,26 @@ class VoiceSetupActivity : Activity() {
 
         ui.heading(root, R.string.voice_recognition_engine)
         ui.choices(root, listOf(MoonshineModel.GOOGLE to R.string.voice_engine_google,
-            MoonshineModel.MEDIUM to R.string.voice_engine_moonshine), options.engine) { engine ->
+            MoonshineModel.MEDIUM to R.string.voice_engine_moonshine, HexModel.ENGINE to R.string.voice_engine_hex), options.engine) { engine ->
             prefs.edit().putString(MoonshineModel.ENGINE_PREF, engine).apply()
             render()
-        }.findViewWithTag<RadioButton>(MoonshineModel.MEDIUM).isEnabled = MoonshineBackend.available
+        }.apply {
+            findViewWithTag<RadioButton>(MoonshineModel.MEDIUM).isEnabled = MoonshineBackend.available
+            findViewWithTag<RadioButton>(HexModel.ENGINE).isEnabled = HexBackend.available
+        }
         moonshineStatus = null; moonshineDownload = null; moonshineCancel = null; moonshineWifi = null
-        if (options.moonshine) {
+        hexStatus = null; hexDownload = null; hexCancel = null; hexWifi = null
+        if (options.hex) {
+            ui.label(root, R.string.voice_hex_hint)
+            hexStatus = ui.label(root)
+            hexWifi = ui.toggle(root, R.string.voice_wifi_only, prefs.getBoolean(VoiceOptions.WIFI, true)) {
+                prefs.edit().putBoolean(VoiceOptions.WIFI, it).apply()
+            }
+            hexDownload = ui.button(root, R.string.voice_hex_download) {
+                HexModelStore.download(this, prefs.getBoolean(VoiceOptions.WIFI, true)); refresh()
+            }
+            hexCancel = ui.button(root, R.string.voice_hex_cancel) { HexModelStore.cancel(this); refresh() }
+        } else if (options.moonshine) {
             ui.label(root, R.string.voice_settings_moonshine_hint)
             moonshineStatus = ui.label(root)
             moonshineWifi = ui.toggle(root, R.string.voice_wifi_only, prefs.getBoolean(VoiceOptions.WIFI, true)) {
@@ -77,18 +97,18 @@ class VoiceSetupActivity : Activity() {
         } else ui.label(root, R.string.voice_settings_google_hint)
 
         ui.heading(root, R.string.voice_settings_formatting)
-        if (options.moonshine) {
+        if (options.localModel) {
             ui.toggle(root, R.string.voice_settings_extra_formatting, !options.modelOutputOnly) {
-                prefs.edit().putBoolean(MoonshineModel.RAW_PREF, !it).apply(); render()
+                prefs.edit().putBoolean(VoiceOptions.rawKey(options.engine), !it).apply(); render()
             }
-            ui.label(root, if (options.modelOutputOnly) R.string.voice_settings_original_hint else R.string.voice_settings_extra_hint)
+            ui.label(root, if (options.modelOutputOnly) { if (options.hex) R.string.voice_hex_original_hint else R.string.voice_settings_original_hint } else R.string.voice_settings_extra_hint)
         }
         val formatting = ui.column(root)
         ui.visible(formatting, !options.modelOutputOnly)
         ui.label(formatting, R.string.voice_settings_punctuation)
         val punctuationChoices = buildList {
             add(PunctuationText.OFF to R.string.voice_settings_keep_punctuation)
-            if (!options.moonshine && Build.VERSION.SDK_INT >= 33) add(PunctuationText.ANDROID to R.string.voice_settings_google_punctuation)
+            if (!options.localModel && Build.VERSION.SDK_INT >= 33) add(PunctuationText.ANDROID to R.string.voice_settings_google_punctuation)
             if (PunctuationBackend.bundled) add(PunctuationText.SMALL to R.string.voice_settings_small_punctuation)
         }
         ui.choices(formatting, punctuationChoices, options.punctuation) {
@@ -113,6 +133,9 @@ class VoiceSetupActivity : Activity() {
         moonshineBackground = ui.column(root)
         moonshineBackgroundStatus = ui.label(moonshineBackground)
         ui.button(moonshineBackground, R.string.voice_moonshine_cancel) { MoonshineModelStore.cancel(this); refresh() }
+        hexBackground = ui.column(root)
+        hexBackgroundStatus = ui.label(hexBackground)
+        ui.button(hexBackground, R.string.voice_hex_cancel) { HexModelStore.cancel(this); refresh() }
         downloadStatus = ui.label(root)
         manageDownload = ui.button(root, R.string.voice_settings_manage_download) { showCleanup() }
         val advanced = ui.column()
@@ -121,7 +144,7 @@ class VoiceSetupActivity : Activity() {
         }
         root.addView(advanced)
         ui.visible(advanced, advancedExpanded)
-        if (!options.moonshine) {
+        if (!options.localModel) {
             ui.toggle(advanced, R.string.voice_continuous_audio, Build.VERSION.SDK_INT >= 33 && prefs.getBoolean("continuous_audio", true)) {
                 prefs.edit().putBoolean("continuous_audio", it).apply()
             }.isEnabled = Build.VERSION.SDK_INT >= 33
@@ -147,18 +170,27 @@ class VoiceSetupActivity : Activity() {
     private fun refresh() {
         ui.visible(permissionBox, checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
         // Process completed downloads even when their engine's controls are hidden.
+        val hexProgress = HexModelStore.progress(this)
+        val hexBusy = HexModelStore.busy(this)
+        val hexReady = HexModelStore.ready(this)
+        hexStatus?.text = if (HexBackend.available) hexProgress else getString(R.string.voice_hex_not_built)
+        hexDownload?.let { ui.visible(it, !hexReady && !hexBusy); it.isEnabled = HexBackend.available }
+        hexCancel?.let { ui.visible(it, hexBusy) }
+        hexWifi?.let { ui.visible(it, !hexReady); it.isEnabled = !hexBusy && !VoiceModelStore.busy(this) && !MoonshineModelStore.busy(this) }
         val moonProgress = MoonshineModelStore.progress(this)
         val moonBusy = MoonshineModelStore.busy(this)
         val moonReady = MoonshineModelStore.ready(this)
         moonshineStatus?.text = if (MoonshineBackend.available) moonProgress else getString(R.string.voice_moonshine_not_built)
         moonshineDownload?.let { ui.visible(it, !moonReady && !moonBusy); it.isEnabled = MoonshineBackend.available }
         moonshineCancel?.let { ui.visible(it, moonBusy) }
-        moonshineWifi?.let { ui.visible(it, !moonReady); it.isEnabled = !moonBusy && !VoiceModelStore.busy(this) }
+        moonshineWifi?.let { ui.visible(it, !moonReady); it.isEnabled = !hexBusy && !moonBusy && !VoiceModelStore.busy(this) }
         val progress = VoiceModelStore.progress(this)
         val busy = VoiceModelStore.busy(this)
         val options = VoicePreferences.read(prefs)
         moonshineBackgroundStatus.text = getString(R.string.voice_settings_moonshine_background, moonProgress)
         ui.visible(moonshineBackground, !options.moonshine && moonBusy)
+        hexBackgroundStatus.text = getString(R.string.voice_hex_background, hexProgress)
+        ui.visible(hexBackground, !options.hex && hexBusy)
         cleanupSummary.setText(when {
             !LocalCleanup.available -> R.string.voice_llm_not_built
             !options.automaticCleanup -> R.string.voice_settings_cleanup_off

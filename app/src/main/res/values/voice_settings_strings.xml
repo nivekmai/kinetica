@@ -7,7 +7,7 @@
     <string name="voice_settings_formatting">Formatting</string>
     <string name="voice_settings_extra_formatting">Additional formatting</string>
     <string name="voice_settings_original_hint">Keeps Moonshine’s own text, including its punctuation and capitals. Capitalization fixes, the punctuation pass and LLM cleanup are off.</string>
-    <string name="voice_settings_extra_hint">Choose which extra passes to apply to Moonshine’s text below.</string>
+    <string name="voice_settings_extra_hint">Choose which extra passes to apply to the recognized text below.</string>
     <string name="voice_settings_punctuation">Punctuation</string>
     <string name="voice_settings_keep_punctuation">Keep recognizer punctuation</string>
     <string name="voice_settings_google_punctuation">Ask Google to format speech</string>
@@ -26,9 +26,9 @@
     <string name="voice_settings_cleanup_engine">For %1$s</string>
     <string name="voice_settings_cleanup_hint">An optional second pass that rewrites recognized text for corrections and structure. It sees text, not audio, and takes longer than punctuation alone.</string>
     <string name="voice_settings_cleanup_enable">Automatic LLM cleanup</string>
-    <string name="voice_settings_cleanup_blocked">To use LLM cleanup with Moonshine, enable Additional formatting in Voice settings first.</string>
+    <string name="voice_settings_cleanup_blocked">To use LLM cleanup with this engine, enable Additional formatting in Voice settings first.</string>
     <string name="voice_settings_cleanup_model">Cleanup model</string>
-    <string name="voice_settings_cleanup_model_hint">The model and instructions are shared by both speech engines. Cleanup is enabled separately for each engine. Downloading a model leaves that switch unchanged.</string>
+    <string name="voice_settings_cleanup_model_hint">The model and instructions are shared by all speech engines. Cleanup is enabled separately for each engine. Downloading a model leaves that switch unchanged.</string>
     <string name="voice_settings_active_model">Selected: %1$s</string>
     <string name="voice_settings_imported_model">Imported model</string>
     <string name="voice_settings_cleanup_unavailable">LLM cleanup is unavailable with the current settings.</string>

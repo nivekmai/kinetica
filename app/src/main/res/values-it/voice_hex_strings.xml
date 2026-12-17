@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_engine_hex">Hex · Whisper small</string>
+    <string name="voice_hex_hint">Trascrizione multilingue locale con il motore Whisper di Hex per Android. Scarica il modello da 190 MB, attendi In ascolto e parla. Tocca pausa per trascrivere; le registrazioni terminano dopo 60 secondi. Il testo appare dopo la registrazione.</string>
+    <string name="voice_hex_download">Scarica il modello vocale Hex (190 MB)</string>
+    <string name="voice_hex_cancel">Annulla il download Hex</string>
+    <string name="voice_hex_ready">Modello vocale Hex pronto</string>
+    <string name="voice_hex_needed">Scarica prima il modello vocale Hex nelle impostazioni vocali.</string>
+    <string name="voice_hex_not_built">Questa versione non include il riconoscimento vocale Hex.</string>
+    <string name="voice_hex_original_hint">Usa la trascrizione di Whisper, inclusi punteggiatura e maiuscole. La formattazione aggiuntiva è disattivata.</string>
+    <string name="voice_hex_background">Download del modello Hex: %1$s</string>
+    <string name="voice_hex_error">Trascrizione Hex non riuscita. Tocca per i dettagli.</string>
+    <string name="voice_hex_capture">Hex · pausa per trascrivere</string>
+    <string name="voice_hex_transcribing">Trascrizione…</string>
+    <string name="voice_hex_limit">La registrazione ha raggiunto 60 secondi. Trascrizione in corso; riprendi per registrare ancora.</string>
+    <string name="voice_hex_no_speech">Nessuna voce rilevata nella registrazione.</string>
+</resources>

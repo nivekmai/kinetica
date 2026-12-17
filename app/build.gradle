@@ -35,6 +35,11 @@ def noticesDir = layout.buildDirectory.dir('generated/notices')
 
 // Optional experimental local cleanup. The ordinary build remains speech-only and has no
 // native toolchain requirement. This property is an explicit, reproducible build input.
+def voiceHex = providers.gradleProperty('voiceHex').orNull == 'true'
+def hexDir = rootProject.file('build/voice-hex')
+if (voiceHex && !new File(hexDir, 'jniLibs/arm64-v8a/libhexspeech.so').isFile()) {
+    throw new GradleException('Run python3 tools/voice-smoke/prepare_hex.py before -PvoiceHex=true')
+}
 def voiceMoonshine = providers.gradleProperty('voiceMoonshine').orNull == 'true'
 def moonshineDir = rootProject.file('build/voice-moonshine')
 if (voiceMoonshine && !new File(moonshineDir, 'moonshine-isolated-0.1.6.aar').isFile()) {
@@ -79,8 +84,9 @@ android {
         applicationId "com.kinetica.keyboard"
         minSdk 26
         targetSdk 34
-        versionCode 142
-        versionName "3.2.0-voice.3"
+        versionCode 143
+        versionName "3.2.0-voice.4"
+        if (voiceHex) { ndk { abiFilters 'arm64-v8a' } }
         if (voiceLlm) {
             ndk { abiFilters 'arm64-v8a' }
             externalNativeBuild {
@@ -96,6 +102,8 @@ android {
     sourceSets {
         main {
             assets.srcDirs += noticesDir
+            java.srcDirs += voiceHex ? 'src/hex/java' : 'src/noHex/java'
+            if (voiceHex) jniLibs.srcDirs += new File(hexDir, 'jniLibs')
             java.srcDirs += voiceMoonshine ? 'src/moonshine/java' : 'src/noMoonshine/java'
             java.srcDirs += voicePunctuation ? 'src/punctuation/java' : 'src/noPunctuation/java'
             if (voicePunctuation) assets.srcDirs += new File(punctuationDir, 'assets')
