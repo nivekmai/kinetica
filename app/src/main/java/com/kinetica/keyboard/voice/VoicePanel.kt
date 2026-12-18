@@ -30,6 +30,7 @@ class VoicePanel(context: Context, private val pushToTalk: Boolean = false) : Li
     private var punctuationStatus: Int? = null
     private var captureMode = R.string.voice_streaming_mode
     private var recording = false
+    private var handsFree = false
     private var extra = ""
     private var diagnostic = ""
     private var popup: PopupWindow? = null
@@ -92,11 +93,17 @@ class VoicePanel(context: Context, private val pushToTalk: Boolean = false) : Li
     fun setDetail(message: Int, explanation: String = "") { detail = message; extra = explanation; refresh() }
     fun setPunctuation(message: Int?) { punctuationStatus = message; refresh() }
     fun setDiagnostic(message: String, active: Boolean) { diagnostic = message; diagnosticActive = active; refresh() }
+    fun showHandsFree() {
+        handsFree = true
+        setRecording(true)
+    }
     fun setRecording(armed: Boolean) {
         recording = armed
-        record.setImageResource(if (pushToTalk) R.drawable.ic_action_voice_typing else if (armed) R.drawable.ic_voice_pause else R.drawable.ic_voice_play)
-        if (pushToTalk) record.isPressed = armed
-        record.contentDescription = context.getString(if (pushToTalk) R.string.voice_hold else if (armed) R.string.voice_pause else R.string.voice_resume)
+        if (!armed) handsFree = false
+        val mic = pushToTalk && !handsFree
+        record.setImageResource(if (mic) R.drawable.ic_action_voice_typing else if (armed) R.drawable.ic_voice_pause else R.drawable.ic_voice_play)
+        if (pushToTalk) record.isPressed = mic && armed
+        record.contentDescription = context.getString(if (mic) R.string.voice_hold else if (armed) R.string.voice_pause else R.string.voice_resume)
         record.tooltipText = record.contentDescription
         refresh()
     }

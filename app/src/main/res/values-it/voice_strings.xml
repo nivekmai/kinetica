@@ -42,7 +42,7 @@
     <string name="voice_done">Fine</string>
     <string name="voice_llm_not_built">Questa versione include solo la dettatura. Compila con -PvoiceLlm=true per abilitare la formattazione con modello locale.</string>
     <string name="voice_importing">Importazione modello…</string>
-    <string name="voice_hold">Tieni premuto per parlare, rilascia per mettere in pausa</string>
+    <string name="voice_hold">Tocca per avviare o fermare la registrazione oppure tieni premuto per parlare</string>
     <string name="voice_pause">Pausa</string>
     <string name="voice_resume">Riprendi</string>
     <string name="voice_undo">Annulla revisione</string>

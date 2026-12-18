@@ -1289,21 +1289,26 @@ Manual device checks (not covered by JVM tests):
 
 Phone latency and accuracy still require testing on the Pixel 9 Pro Fold.
 
-## Toolbar push-to-talk (v37)
+## Toolbar tap and hold (v38)
 
-Hold the voice typing shortcut in the suggestion toolbar. Wait for Listening,
-speak, then lift to pause and finalize. The mic in the center of the voice panel
-works the same way for follow-up phrases. A short tap can end before the
-microphone is ready. Other entry points such as :voice_typing on an edge
-swipe retain the play/pause toggle. Hex still has its 60-second limit.
+Tap the toolbar mic to start hands-free recording. Tap the centered pause
+button to finish. For push-to-talk, hold either mic through the Android
+long-press timeout and lift to finish. Recording starts on press in both
+cases. Wait for Listening before speaking while the model loads.
 
-Press and release use the keyboard vibration preference and intensity. These
-pulses follow the gesture. Wait for Listening before speaking while a model loads.
+An interrupted gesture pauses dictation. Releasing a press that began while
+listening also pauses, regardless of duration. The keyboard vibration setting
+controls feedback on press and on releases that pause recording.
+Other entry points such as :voice_typing on an edge swipe retain the play/pause
+toggle. Hex still has its 60-second limit.
+
 Tap the status on the left to find Undo cleanup when a change can be undone.
 Hex cleanup is configured in voice settings.
 
 Manual checks on Android
 
+- Tap and release before Listening appears. Verify recording continues, then
+  tap pause. Repeat from the centered mic after transcription finishes.
 - Check for one pulse on press and one on release, including a repeat hold.
   Disable keyboard vibration and verify both pulses stop. The mic should stay
   centered in both orientations with Hex or Google selected.
@@ -1312,7 +1317,7 @@ Manual checks on Android
   a paused mic and no typed key. Repeat with previews off.
 - Hold the panel mic again after the first transcript finishes. The second
   phrase should append once. Type to return to normal suggestions.
-- Repeat with Google and Moonshine. Lift during startup and check the mic
+- Repeat with Google and Moonshine. Release a long hold during startup and check the mic
   does not start recording later. Hide the keyboard mid-hold and check that
   the microphone closes.
 - Check a neighboring toolbar action and the edge swipe voice shortcut.

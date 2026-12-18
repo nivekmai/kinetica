@@ -43,6 +43,7 @@ class VoiceSession(
     private var recognitionRun: VoiceRecognitionRun? = null
     private var closed = false
     private var armed = false
+    internal val isArmed get() = armed && !closed
     private var stopping = false
     private val cleanup = CleanupCoordinator()
     private var audioId = 0

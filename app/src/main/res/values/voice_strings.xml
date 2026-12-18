@@ -48,7 +48,7 @@
     <string name="voice_model_ready">Local model available. Return to your text field to start voice typing.</string>
     <string name="voice_importing">Importing model…</string>
     <string name="voice_import_failed">Import failed. Choose a compatible GGUF under 2 GiB and check available storage.</string>
-    <string name="voice_hold">Hold to talk, release to pause</string>
+    <string name="voice_hold">Tap to toggle recording or hold to talk</string>
     <string name="voice_pause">Pause</string>
     <string name="voice_resume">Resume</string>
     <string name="voice_undo">Undo cleanup</string>

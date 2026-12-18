@@ -100,6 +100,7 @@ import com.kinetica.keyboard.ui.EmojiPickerView
 import com.kinetica.keyboard.ui.BarAdjust
 import com.kinetica.keyboard.ui.BarLift
 import com.kinetica.keyboard.ui.InputContainerView
+import com.kinetica.keyboard.ui.VoiceHold
 import com.kinetica.keyboard.ui.KeyboardView
 import com.kinetica.keyboard.ui.SuggestionBarView
 import java.util.concurrent.ConcurrentHashMap
@@ -500,14 +501,19 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
         super.onWindowHidden()
     }
 
-    private fun holdVoice(start: () -> Unit): () -> Unit {
+    private fun holdVoice(start: () -> Unit): VoiceHold.Press {
+        val wasRecording = voiceSession?.isArmed == true
         views.vibrateForKeyPress()
-        start()
+        if (!wasRecording) start()
         val held = voiceSession
-        return {
+        return VoiceHold.Press(wasRecording) { pause ->
             if (held != null && voiceSession === held) {
-                held.pause()
-                views.vibrateForKeyPress()
+                if (pause) {
+                    held.pause()
+                    views.vibrateForKeyPress()
+                } else if (held.isArmed) {
+                    held.panel.showHandsFree()
+                }
             }
         }
     }

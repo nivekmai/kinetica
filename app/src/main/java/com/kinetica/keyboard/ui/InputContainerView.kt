@@ -33,6 +33,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
@@ -76,10 +77,10 @@ class InputContainerView(
     }
 
     // The suggestion strip disappears on press. Its parent survives the swap and owns the lift.
-    internal var beginBarHold: ((Int) -> (() -> Unit)?)? = null
-    private val voiceHold = VoiceHold()
+    internal var beginBarHold: ((Int) -> VoiceHold.Press?)? = null
+    private val voiceHold = VoiceHold(ViewConfiguration.getLongPressTimeout())
     private var repeatMic: View? = null
-    private var beginRepeat: (() -> (() -> Unit))? = null
+    private var beginRepeat: (() -> VoiceHold.Press)? = null
     private val micBounds = Rect()
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -101,8 +102,11 @@ class InputContainerView(
         }
         if (!voiceHold.active) return super.dispatchTouchEvent(event)
         when (event.actionMasked) {
-            MotionEvent.ACTION_POINTER_UP -> voiceHold.lift(event.getPointerId(event.actionIndex))
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> voiceHold.cancel()
+            MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_UP -> {
+                voiceHold.lift(event.getPointerId(event.actionIndex), event.eventTime - event.downTime)
+                if (event.actionMasked == MotionEvent.ACTION_UP) voiceHold.cancel()
+            }
+            MotionEvent.ACTION_CANCEL -> voiceHold.cancel()
         }
         return true
     }
@@ -281,7 +285,7 @@ class InputContainerView(
     }
 
     /** Voice controls replace only the suggestion strip, leaving every key visible. */
-    fun showVoiceBar(bar: View, mic: View? = null, repeat: (() -> (() -> Unit))? = null) {
+    internal fun showVoiceBar(bar: View, mic: View? = null, repeat: (() -> VoiceHold.Press)? = null) {
         repeatMic = mic
         beginRepeat = repeat
         if (bar.parent == null) addView(bar, indexOfChild(suggestionBar),

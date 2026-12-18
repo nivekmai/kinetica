@@ -1,29 +1,31 @@
 package com.kinetica.keyboard.ui
 
-/** Own the gesture until all fingers lift, but pause on the original finger's release. */
-internal class VoiceHold {
+/** Start on down. Only a tap that began idle can leave recording on after lift. */
+internal class VoiceHold(private val longPressMs: Int) {
+    class Press(val wasRecording: Boolean, val release: (pause: Boolean) -> Unit)
+
     private var owner = -1
-    private var pause: (() -> Unit)? = null
+    private var press: Press? = null
     val active get() = owner != -1
 
-    fun begin(pointer: Int, release: () -> Unit) {
+    fun begin(pointer: Int, next: Press) {
         cancel()
         owner = pointer
-        pause = release
+        press = next
     }
 
-    fun lift(pointer: Int) {
-        if (pointer == owner) releaseOnce()
+    fun lift(pointer: Int, durationMs: Long) {
+        if (pointer == owner) releaseOnce(durationMs >= longPressMs)
     }
 
     fun cancel() {
         owner = -1
-        releaseOnce()
+        releaseOnce(true)
     }
 
-    private fun releaseOnce() {
-        val action = pause
-        pause = null
-        action?.invoke()
+    private fun releaseOnce(forcePause: Boolean) {
+        val current = press ?: return
+        press = null
+        current.release(forcePause || current.wasRecording)
     }
 }
