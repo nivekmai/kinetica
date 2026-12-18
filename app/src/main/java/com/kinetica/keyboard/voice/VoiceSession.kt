@@ -85,8 +85,7 @@ class VoiceSession(
             "android_formatting_strategy" to if (androidFormatting) "latency" else "off")
         diagnostic?.event("recognition_engine", "engine" to options.engine,
             "model_revision" to if (options.hex) HexModel.REVISION else if (useMoonshine) MoonshineModel.REVISION else "android", "model_output_only" to modelOutputOnly)
-        panel.auto.isEnabled = options.cleanupAvailable
-        panel.setAutomatic(options.automaticCleanup, notify = false)
+        panel.configureCleanup(options)
         if (modelOutputOnly) panel.setPunctuation(R.string.voice_moonshine_raw_status)
         cleanup.setEnabled(panel.automatic, now())
         if (smallPunctuation) panel.setPunctuation(R.string.voice_punctuation_ready)
@@ -111,7 +110,7 @@ class VoiceSession(
             diagnostic?.event("record_toggle", "was_armed" to armed)
             if (armed) pause() else start()
         }
-        panel.undo.setOnClickListener {
+        panel.onUndo = {
             panel.setAutomatic(false) // Do not immediately repeat the edit being undone.
             diagnostic?.event("undo_cleanup")
             if (draft.undo()) {
@@ -631,6 +630,6 @@ class VoiceSession(
     }
     private fun buttons() {
         panel.setRecording(armed)
-        panel.undo.isEnabled = draft.canUndo
+        panel.canUndo = draft.canUndo
     }
 }

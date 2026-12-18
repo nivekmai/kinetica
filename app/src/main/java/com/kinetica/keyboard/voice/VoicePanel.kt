@@ -13,7 +13,13 @@ import com.kinetica.keyboard.ui.KeyboardTheme
 class VoicePanel(context: Context, private val pushToTalk: Boolean = false) : LinearLayout(context) {
     val record = icon(R.drawable.ic_voice_pause, R.string.voice_pause)
     val auto = icon(R.drawable.ic_voice_cleanup, R.string.voice_auto)
-    val undo = icon(R.drawable.ic_voice_undo, R.string.voice_undo)
+    var onUndo: (() -> Unit)? = null
+    private var undoButton: Button? = null
+    var canUndo = false
+        set(value) {
+            field = value
+            undoButton?.visibility = if (value) VISIBLE else GONE
+        }
     val setup = icon(R.drawable.ic_voice_settings, R.string.voice_models)
     private val statusCell = LinearLayout(context).apply { orientation = VERTICAL; gravity = Gravity.CENTER }
     private val micLabel = TextView(context).apply { textSize = 11f; gravity = Gravity.CENTER }
@@ -48,13 +54,28 @@ class VoicePanel(context: Context, private val pushToTalk: Boolean = false) : Li
         orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
         statusCell.addView(micLabel); statusCell.addView(cleanupLabel)
         statusCell.addView(progress, LayoutParams(-1, (3 * resources.displayMetrics.density).toInt()))
-        if (pushToTalk) addView(record, LayoutParams(0, -1, 1f))
-        addView(statusCell, LayoutParams(0, -1, 3f))
-        listOf(record, auto, undo, setup).filter { it.parent == null }.forEach { addView(it, LayoutParams(0, -1, 1f)) }
+        // Equal side widths keep the mic centered as optional controls appear or disappear.
+        addView(statusCell, LayoutParams(0, -1, 2f))
+        addView(record, LayoutParams(0, -1, 1f))
+        val actions = LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            addView(Space(context), LayoutParams(0, -1, 1f))
+            addView(auto, LayoutParams(0, -1, 2f))
+            addView(setup, LayoutParams(0, -1, 2f))
+        }
+        addView(actions, LayoutParams(0, -1, 2f))
         statusCell.setOnClickListener { showDetails() }
         statusCell.isFocusable = true
         auto.setOnClickListener { setAutomatic(!automatic) }
         refresh()
+    }
+    fun configureCleanup(options: VoiceOptions) {
+        auto.isEnabled = options.cleanupAvailable
+        auto.visibility = if (options.hex || !options.cleanupAvailable) INVISIBLE else VISIBLE
+        if (options.hex && !options.automaticCleanup && options.punctuation == PunctuationText.OFF) {
+            cleanupLabel.visibility = GONE
+        }
+        setAutomatic(options.automaticCleanup, notify = false)
     }
     fun setAutomatic(enabled: Boolean, notify: Boolean = true) {
         automatic = enabled; auto.alpha = if (enabled) 1f else 0.4f; auto.isSelected = enabled
@@ -119,6 +140,10 @@ class VoicePanel(context: Context, private val pushToTalk: Boolean = false) : Li
         fun button(label: Int, action: () -> Unit) = Button(context).apply {
             setText(label); isAllCaps = false; setOnClickListener { action() }; body.addView(this)
         }
+        undoButton = button(R.string.voice_undo) {
+            onUndo?.invoke()
+            popup?.dismiss()
+        }.apply { visibility = if (canUndo) VISIBLE else GONE }
         retryButton = button(R.string.voice_retry_cleanup) { onRetry?.invoke() }.apply { isEnabled = canRetry }
         markerButton = button(R.string.voice_mark_problem) { onMarkDiagnostic?.invoke() }.apply { isEnabled = diagnosticActive }
         stopButton = button(R.string.voice_stop_diagnostic) { onStopDiagnostic?.invoke() }.apply { isEnabled = diagnosticActive }
@@ -127,7 +152,7 @@ class VoicePanel(context: Context, private val pushToTalk: Boolean = false) : Li
         popup = PopupWindow(scroll, width.coerceAtLeast(300), (300 * resources.displayMetrics.density).toInt(), false).apply {
             setBackgroundDrawable(ColorDrawable(bg)); isOutsideTouchable = true
             inputMethodMode = PopupWindow.INPUT_METHOD_NOT_NEEDED
-            setOnDismissListener { detailText = null; retryButton = null; stopButton = null; markerButton = null; popup = null }
+            setOnDismissListener { detailText = null; undoButton = null; retryButton = null; stopButton = null; markerButton = null; popup = null }
             // Owned by the IME window, so opening details never changes editor focus.
             showAsDropDown(this@VoicePanel, 0, -height - this@VoicePanel.height)
         }
@@ -137,7 +162,7 @@ class VoicePanel(context: Context, private val pushToTalk: Boolean = false) : Li
         bg = theme.suggestionBg; fg = theme.keyText; setBackgroundColor(bg)
         micLabel.setTextColor(fg); cleanupLabel.setTextColor(fg)
         progress.indeterminateTintList = ColorStateList.valueOf(fg)
-        listOf(record, auto, undo, setup).forEach { it.imageTintList = ColorStateList.valueOf(fg) }
+        listOf(record, auto, setup).forEach { it.imageTintList = ColorStateList.valueOf(fg) }
     }
     private fun icon(drawable: Int, label: Int) = ImageButton(context).apply {
         setImageResource(drawable); contentDescription = context.getString(label); tooltipText = contentDescription

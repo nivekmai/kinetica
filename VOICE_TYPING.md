@@ -1289,16 +1289,24 @@ Manual device checks (not covered by JVM tests):
 
 Phone latency and accuracy still require testing on the Pixel 9 Pro Fold.
 
-## Toolbar push-to-talk (v35)
+## Toolbar push-to-talk (v37)
 
 Hold the voice typing shortcut in the suggestion toolbar. Wait for Listening,
-speak, then lift to pause and finalize. The mic at the left of the voice panel
+speak, then lift to pause and finalize. The mic in the center of the voice panel
 works the same way for follow-up phrases. A short tap can end before the
 microphone is ready. Other entry points such as :voice_typing on an edge
 swipe retain the play/pause toggle. Hex still has its 60-second limit.
 
+Press and release use the keyboard vibration preference and intensity. These
+pulses follow the gesture. Wait for Listening before speaking while a model loads.
+Tap the status on the left to find Undo cleanup when a change can be undone.
+Hex cleanup is configured in voice settings.
+
 Manual checks on Android
 
+- Check for one pulse on press and one on release, including a repeat hold.
+  Disable keyboard vibration and verify both pulses stop. The mic should stay
+  centered in both orientations with Hex or Google selected.
 - With Hex live previews on, hold the toolbar mic through the panel change.
   Speak and slide onto a key before lifting. Expect a single final transcript,
   a paused mic and no typed key. Repeat with previews off.

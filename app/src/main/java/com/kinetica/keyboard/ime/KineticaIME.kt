@@ -464,8 +464,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
         )
         container.beginBarHold = { index ->
             if (commands.barActions.getOrNull(index) == EditorAction.VOICE_TYPING) {
-                openVoiceTyping(pushToTalk = true)
-                voiceSession?.let { it::pause } ?: {}
+                holdVoice { openVoiceTyping(pushToTalk = true) }
             } else null
         }
         containerView = container
@@ -499,6 +498,18 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
         closeNavigation()
         closeVoiceTyping()
         super.onWindowHidden()
+    }
+
+    private fun holdVoice(start: () -> Unit): () -> Unit {
+        views.vibrateForKeyPress()
+        start()
+        val held = voiceSession
+        return {
+            if (held != null && voiceSession === held) {
+                held.pause()
+                views.vibrateForKeyPress()
+            }
+        }
     }
 
     internal fun openVoiceTyping(pushToTalk: Boolean = false) {
@@ -587,10 +598,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
         )
         val session = voiceSession ?: return
         if (pushToTalk) {
-            container.showVoiceBar(panel, panel.record) {
-                session.start()
-                session::pause
-            }
+            container.showVoiceBar(panel, panel.record) { holdVoice(session::start) }
         } else container.showVoiceBar(panel)
         session.start()
     }
