@@ -508,7 +508,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
         closeNavigation()
         if (voiceSession != null) return
         val container = containerView ?: return
-        if (editorState.privateMode || currentInputConnection == null ||
+        if (editorState.privateMode || editorState.raw || ich.current() == null ||
             currentInputEditorInfo?.inputType == android.text.InputType.TYPE_NULL
         ) {
             android.widget.Toast.makeText(this, R.string.voice_private, android.widget.Toast.LENGTH_SHORT).show()
@@ -520,7 +520,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
         views.closeEmojiPicker()
         commands.setSelecting(false)
         forgetCommitMarks()
-        val connection = currentInputConnection ?: return
+        val connection = ich.current() ?: return
         voiceSelection = if (selectionLength() > 0) selStart to selEnd else cursorExpected() to cursorExpected()
         val initialStart = voiceSelection.first
         if (initialStart < 0) return
@@ -549,7 +549,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
                     diagnostic?.event("editor_rejected", "source" to source, "reason" to reason)
                     return false
                 }
-                if (currentInputConnection !== connection || editorState.privateMode) return@update rejected("connection changed or private field")
+                if (ich.current() !== connection || editorState.privateMode || editorState.raw) return@update rejected("connection changed or private field")
                 val next = if (text.isEmpty()) "" else separator +
                     (if (editorState.multiline) text else text.replace('\n', ' '))
                 if (next == rendered) return@update true
@@ -570,15 +570,12 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
                 } else if (selection.isNotEmpty() || !edit.matches(before) ||
                     (rendered.length < 32 && before?.endsWith(anchor + rendered) != true)) return@update rejected("session text changed outside dictation")
                 // Only replace the verified suffix owned by this session. Never compose or send.
-                connection.beginBatchEdit()
                 val end = initialStart + next.length
                 commitHistory.onEdit(voiceSelection.second,
                     if (rendered.isEmpty()) selected.length else edit.deleteCount, edit.insert.length)
                 voiceSelection = end to end
                 expectAt(end, end)
-                val deleted = edit.deleteCount == 0 || connection.deleteSurroundingText(edit.deleteCount, 0)
-                val committed = deleted && connection.commitText(edit.insert, 1)
-                connection.endBatchEdit()
+                val (deleted, committed) = ich.replaceVoiceText(connection, edit.deleteCount, edit.insert)
                 diagnostic?.event("editor_result", "source" to source, "committed" to committed,
                     "deleted" to deleted, "delete_count" to edit.deleteCount, "insert" to edit.insert,
                     "expected" to next, "observed_suffix" to connection.getTextBeforeCursor(minOf(next.length, 6000), 0)?.toString(),
@@ -610,7 +607,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
         clips.close("openNavigation")
         emojiSearch.close("openNavigation")
         closeGifs()
-        if (navigationPanel != null || currentInputConnection == null) return
+        if (navigationPanel != null || ich.current() == null) return
         val container = containerView ?: return
         closeVoiceTyping()
         views.closeEmojiPicker()
@@ -677,7 +674,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
         closeVoiceTyping()
         views.closeEmojiPicker()
         if (editorState.privateMode) return
-        val connectionAtOpen = currentInputConnection ?: return
+        val connectionAtOpen = ich.current() ?: return
         autospace.cancel()
         commit.finalizePendingWord()
         commit.abandonWord()
@@ -696,7 +693,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
             GifPolicy.acceptsGif(EditorInfoCompat.getContentMimeTypes(info)),
             onSearch = {
                 val target = currentInputEditorInfo
-                if (target != null && currentInputConnection === connectionAtOpen && !editorState.privateMode) {
+                if (target != null && ich.current() === connectionAtOpen && !editorState.privateMode) {
                     val token = GifTransfer.beginSearch(gifEditorTarget(target, connectionAtOpen))
                     startActivity(Intent(this, GifSearchActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -710,7 +707,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
                     android.widget.Toast.makeText(this, R.string.gif_rejected, android.widget.Toast.LENGTH_LONG).show()
             },
             onRemove = { id ->
-                if (currentInputConnection === connectionAtOpen) {
+                if (ich.current() === connectionAtOpen) {
                     val removed = runCatching { store.remove(id) }.isSuccess
                     if (removed) {
                         if (GifTransfer.pending?.id == id) GifTransfer.pending = null
@@ -724,7 +721,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
     }
 
     private fun sendGif(id: String, expectedConnection: android.view.inputmethod.InputConnection): Boolean {
-        val connection = currentInputConnection ?: return false
+        val connection = ich.current() ?: return false
         val info = currentInputEditorInfo ?: return false
         if (!GifPolicy.canAttach(expectedConnection, connection, editorState.privateMode, EditorInfoCompat.getContentMimeTypes(info))) {
             GifDebug.record("attach_guard; same_connection=${expectedConnection === connection}; private=${editorState.privateMode}; " +
@@ -788,7 +785,7 @@ class KineticaIME : InputMethodService(), GestureEngine.Listener, WordComposer.C
     private fun attachGifOnReturn() {
         if (!GifTransfer.hasAttachmentRequest) return
         val info = currentInputEditorInfo
-        val connection = currentInputConnection
+        val connection = ich.current()
         // Focus can pass through the search field while its activity is closing.
         val browser = info?.packageName == packageName
         if (!browser && info != null && editorState.privateMode) {

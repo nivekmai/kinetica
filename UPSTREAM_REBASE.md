@@ -1,4 +1,32 @@
-# Fork rebased onto Kinetica 3.2.0 (v29)
+# Fork rebased onto Kinetica 3.3.0 (v36)
+
+Upstream base `146676b`, fetched 2026-12-18. The previous main is
+`5e9fd40` (local backup `backup/pre-v3.3-rebase-20261218`).
+The 22 fork commits include the v35 push-to-talk changes and main release
+check. The older voice and navigation commits already had rebased equivalents.
+
+The DEV build uses version code 148 and version name `3.3.0-voice.1-dev`.
+Build from main with the prepared native dependencies and run the full gate.
+
+```
+./gradlew -PvoiceLlm=true -PvoicePunctuation=true -PvoiceMoonshine=true -PvoiceHex=true assembleDebug test lint --max-workers=4
+```
+
+Manual checks after upgrading from v35
+
+- Use the new word dropdowns to replace and recase a word, then hold the toolbar
+  microphone and release. Check for one finalized transcript.
+- Assign emoji and voice typing to alternate keys and verify both actions.
+- Tap Space for an ordinary space, then swipe up for navigation. Select a word
+  and copy it. Verify terminal backspace still works.
+- Pause learning and autocorrect while typing a new word. Check the personal
+  dictionary and re-enable learning. Try upstream tap calibration.
+- Confirm the existing voice models, GIF recents and typing history remain.
+  Attach a GIF from search and verify that the editor receives it once.
+
+## Earlier rebases
+
+### Kinetica 3.2.0 (v29)
 
 Upstream base: `4d0a06e` / tag `v3.2.0`, latest release fetched 2026-12-01.
 All 14 fork commits were replayed. Previous build: backup branch

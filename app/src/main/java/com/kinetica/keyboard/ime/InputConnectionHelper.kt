@@ -31,7 +31,6 @@ import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import com.kinetica.keyboard.engine.DecodeTrace
 import com.kinetica.keyboard.keys.KeyCombo
-import android.view.KeyCharacterMap
 import android.view.InputDevice
 import com.kinetica.keyboard.keys.NavigationKeys
 import com.kinetica.keyboard.keys.NavigationMove
@@ -48,6 +47,23 @@ class InputConnectionHelper(
     private val connection: () -> InputConnection?,
     private val raw: () -> Boolean = { false },
 ) {
+
+    /** Capture the editor identity for asynchronous voice and GIF handoffs. */
+    internal fun current(): InputConnection? = connection()
+
+    internal data class VoiceWrite(val deleted: Boolean, val committed: Boolean)
+
+    /** Late previews must never replace text in another field or type into a terminal. */
+    internal fun replaceVoiceText(expected: InputConnection, deleteCount: Int, text: String): VoiceWrite {
+        if (raw() || connection() !== expected) return VoiceWrite(false, false)
+        expected.beginBatchEdit()
+        return try {
+            val deleted = deleteCount == 0 || expected.deleteSurroundingText(deleteCount, 0)
+            VoiceWrite(deleted, deleted && expected.commitText(text, 1))
+        } finally {
+            expected.endBatchEdit()
+        }
+    }
 
     /** The virtual keyboard's map, loaded on the first raw letter. */
     private val virtualKeys: KeyCharacterMap by lazy { KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD) }
