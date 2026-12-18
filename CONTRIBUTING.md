@@ -1,5 +1,13 @@
 # Contributing to Kinetica
 
+## Fork releases
+
+Use `main` on `nivekmai/kinetica` for all release builds, including APKs
+distributed through Drive. Merge feature work into `main` and push it before
+building from a clean checkout. For a GitHub release, tag the merged commit
+on `main`. The release workflow checks the first-parent history of `main`
+before it loads signing credentials.
+
 ## The gate
 
 Every change must leave all three green before it lands:
